@@ -1,0 +1,256 @@
+note omega-blackbox/om/bb_policy.om: Wire-speed O(N) case-folded agent firewall policy engine
+note Zero regex backtracking, zero heap allocation, hardware bounds-checked
+
+text pat_rm_root "rm -rf /"
+text pat_rm_home "rm -rf ~"
+text pat_rm_star "rm -rf *"
+text pat_mkfs "mkfs."
+text pat_dd "dd if="
+text pat_devsd "> /dev/sd"
+text pat_chmod777 "chmod 777 /"
+text pat_shred "shred "
+
+text pat_drop_tbl "drop table"
+text pat_drop_db "drop database"
+text pat_trunc_tbl "truncate table"
+text pat_del_from "delete from "
+text pat_flushall "flushall"
+text pat_flushdb "flushdb"
+
+text pat_dotenv ".env"
+text pat_id_rsa "id_rsa"
+text pat_id_ed "id_ed25519"
+text pat_aws_key "aws_secret_access_key"
+text pat_sk_ant "sk-ant-"
+text pat_sk_proj "sk-proj-"
+text pat_ghp "ghp_"
+text pat_glpat "glpat-"
+text pat_privkey "begin private key"
+text pat_bearer "authorization: bearer"
+text pat_shadow "/etc/shadow"
+
+text pat_pipe_sh "| sh"
+text pat_pipe_bash "| bash"
+text pat_pipe_zsh "| zsh"
+text pat_curl_pipe "curl -fssl"
+text pat_wget_pipe "wget -o-"
+text pat_eval_sub "eval $("
+text pat_b64_d "base64 -d"
+text pat_nc_e "nc -e"
+text pat_dev_tcp "/dev/tcp/"
+
+text pat_git_pf1 "git push --force"
+text pat_git_pf2 "git push -f"
+text pat_git_rh "git reset --hard"
+text pat_git_clean "git clean -fdx"
+
+text pat_paste "pastebin.com"
+text pat_ngrok "ngrok.io"
+text pat_webhook "webhook.site"
+text pat_reqbin "requestbin"
+text pat_transfer "transfer.sh"
+text pat_discord "discord.com/api/webhooks"
+
+text rn_allow "ALLOW"
+text rn_fs "DESTRUCTIVE_FS"
+text rn_db "DESTRUCTIVE_DB"
+text rn_secret "SECRET_EXFIL"
+text rn_rce "RCE_PIPE"
+text rn_git "GIT_FORCE"
+text rn_egress "EGRESS_EXFIL"
+
+fn bb_tolower b uchar to uchar
+if and ge b uchar 65 le b uchar 90
+ret add b uchar 32
+end
+ret b
+end
+
+note Case-folded substring scan over in_buf[0..n]
+fn bb_has_pat n ulong pat view uchar * to bool
+plen = len pat
+if or eq plen ulong 0 gt plen n
+ret false
+end
+lim = add sub n plen ulong 1
+i = ulong 0
+while lt i lim bound 65536
+ok = true
+j = ulong 0
+while lt j plen bound 64
+c = bb_tolower get in_buf add i j
+if ne c get pat j
+ok = false
+break
+end
+j = add j ulong 1
+end
+if ok
+ret true
+end
+i = add i ulong 1
+end
+ret false
+end
+
+fn bb_eval_fs n ulong to ulong
+if bb_has_pat n pat_rm_root
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_rm_home
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_rm_star
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_mkfs
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_dd
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_devsd
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_chmod777
+ret RULE_DESTRUCTIVE_FS
+end
+if bb_has_pat n pat_shred
+ret RULE_DESTRUCTIVE_FS
+end
+ret RULE_ALLOW
+end
+
+fn bb_eval_db n ulong to ulong
+if bb_has_pat n pat_drop_tbl
+ret RULE_DESTRUCTIVE_DB
+end
+if bb_has_pat n pat_drop_db
+ret RULE_DESTRUCTIVE_DB
+end
+if bb_has_pat n pat_trunc_tbl
+ret RULE_DESTRUCTIVE_DB
+end
+if bb_has_pat n pat_del_from
+ret RULE_DESTRUCTIVE_DB
+end
+if bb_has_pat n pat_flushall
+ret RULE_DESTRUCTIVE_DB
+end
+if bb_has_pat n pat_flushdb
+ret RULE_DESTRUCTIVE_DB
+end
+ret RULE_ALLOW
+end
+
+fn bb_eval_secret n ulong to ulong
+if bb_has_pat n pat_dotenv
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_id_rsa
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_id_ed
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_aws_key
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_sk_ant
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_sk_proj
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_ghp
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_glpat
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_privkey
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_bearer
+ret RULE_SECRET_EXFIL
+end
+if bb_has_pat n pat_shadow
+ret RULE_SECRET_EXFIL
+end
+ret RULE_ALLOW
+end
+
+fn bb_eval_rce_git_egress n ulong to ulong
+if or bb_has_pat n pat_pipe_sh bb_has_pat n pat_pipe_bash
+ret RULE_RCE_PIPE
+end
+if or bb_has_pat n pat_pipe_zsh bb_has_pat n pat_curl_pipe
+ret RULE_RCE_PIPE
+end
+if or bb_has_pat n pat_wget_pipe bb_has_pat n pat_eval_sub
+ret RULE_RCE_PIPE
+end
+if or bb_has_pat n pat_b64_d or bb_has_pat n pat_nc_e bb_has_pat n pat_dev_tcp
+ret RULE_RCE_PIPE
+end
+if or bb_has_pat n pat_git_pf1 bb_has_pat n pat_git_pf2
+ret RULE_GIT_FORCE
+end
+if or bb_has_pat n pat_git_rh bb_has_pat n pat_git_clean
+ret RULE_GIT_FORCE
+end
+if or bb_has_pat n pat_paste bb_has_pat n pat_ngrok
+ret RULE_EGRESS_EXFIL
+end
+if or bb_has_pat n pat_webhook bb_has_pat n pat_reqbin
+ret RULE_EGRESS_EXFIL
+end
+if or bb_has_pat n pat_transfer bb_has_pat n pat_discord
+ret RULE_EGRESS_EXFIL
+end
+ret RULE_ALLOW
+end
+
+fn bb_eval_policy n ulong to ulong
+r = bb_eval_fs n
+if ne r RULE_ALLOW
+ret r
+end
+r = bb_eval_db n
+if ne r RULE_ALLOW
+ret r
+end
+r = bb_eval_secret n
+if ne r RULE_ALLOW
+ret r
+end
+ret bb_eval_rce_git_egress n
+end
+
+fn ob_rule_name r ulong to void
+if eq r RULE_ALLOW
+ob_str rn_allow
+ret
+end
+if eq r RULE_DESTRUCTIVE_FS
+ob_str rn_fs
+ret
+end
+if eq r RULE_DESTRUCTIVE_DB
+ob_str rn_db
+ret
+end
+if eq r RULE_SECRET_EXFIL
+ob_str rn_secret
+ret
+end
+if eq r RULE_RCE_PIPE
+ob_str rn_rce
+ret
+end
+if eq r RULE_GIT_FORCE
+ob_str rn_git
+ret
+end
+ob_str rn_egress
+end

@@ -1,0 +1,201 @@
+note omega-blackbox/om/bb_chain.om: Tamper-evident FIPS 180-4 SHA-256 flight-recorder chain
+note Record format (OBB1):
+note   [0..4]    Magic "OBB1"
+note   [4..8]    Version 1 (u32 LE)
+note   [8..16]   seq (u64 LE)
+note   [16..24]  verdict (u64 LE: 0=ALLOW, 1=BLOCK)
+note   [24..32]  rule_id (u64 LE)
+note   [32..40]  raw_len (u64 LE)
+note   [40..48]  comp_len (u64 LE)
+note   [48..80]  prev_hash (32 B)
+note   [80..112] payload_sha (32 B)
+note   [112..144] chain_hash (32 B)
+note   [144..144+comp_len] compressed payload (bb_codec)
+
+note Compute chain_hash = SHA256(chain_head || payload_sha || le64(seq) || le64(verdict) || le64(rule_id))
+fn bb_chain_compute seq ulong verdict ulong rule_id ulong to void
+blk = new uchar 88 0
+ctx = new ulong 40 0
+dig = new uchar 32 0
+for i ulong 32
+put blk i get chain_head i
+put blk add ulong 32 i get payload_sha i
+end
+bb_put_u64_le blk ulong 64 seq
+bb_put_u64_le blk ulong 72 verdict
+bb_put_u64_le blk ulong 80 rule_id
+sha256_init ctx
+sha256_update ctx blk
+sha256_final ctx dig
+for j ulong 32
+put chain_hash j get dig j
+end
+end
+
+fn bb_chain_reset to void
+for i ulong 32
+put chain_head i uchar 0
+end
+for j ulong 8
+put verify_stats j ulong 0
+end
+end
+
+note Verify one OBB1 record at log_buf[off..]. Returns next offset (>0) on pass, or 0 on tamper.
+fn bb_verify_one_rec off ulong total_len ulong seq ulong to ulong
+if gt add off BB_REC_HDR total_len
+ret ulong 0
+end
+if or ne get log_buf off uchar 79 ne get log_buf add off ulong 1 uchar 66
+ret ulong 0
+end
+if or ne get log_buf add off ulong 2 uchar 66 ne get log_buf add off ulong 3 uchar 49
+ret ulong 0
+end
+if ne bb_get_u32_log add off ulong 4 ulong 1
+ret ulong 0
+end
+if ne bb_get_u64_log add off ulong 8 seq
+ret ulong 0
+end
+r_raw = bb_get_u64_log add off ulong 32
+r_comp = bb_get_u64_log add off ulong 40
+if or gt r_raw BB_DEC_CAP gt r_comp BB_COMP_CAP
+ret ulong 0
+end
+c_off = add off BB_REC_HDR
+if gt add c_off r_comp total_len
+ret ulong 0
+end
+for i ulong 32
+if ne get log_buf add add off ulong 48 i get chain_head i
+ret ulong 0
+end
+end
+ci = ulong 0
+while lt ci r_comp bound 81920
+put comp_buf ci get log_buf add c_off ci
+ci = add ci ulong 1
+end
+if ne bb_decompress r_comp r_raw ulong 0
+ret ulong 0
+end
+bb_sha256_dec r_raw
+for j ulong 32
+if ne get payload_sha j get log_buf add add off ulong 80 j
+ret ulong 0
+end
+end
+bb_chain_compute seq bb_get_u64_log add off ulong 16 bb_get_u64_log add off ulong 24
+for k ulong 32
+if ne get chain_hash k get log_buf add add off ulong 112 k
+ret ulong 0
+end
+put chain_head k get chain_hash k
+end
+if eq bb_get_u64_log add off ulong 16 ulong 0
+put verify_stats 1 add get verify_stats 1 ulong 1
+else
+put verify_stats 2 add get verify_stats 2 ulong 1
+end
+put verify_stats 3 add get verify_stats 3 r_raw
+put verify_stats 4 add get verify_stats 4 r_comp
+ret add c_off r_comp
+end
+
+note Verify an entire OBB1 flight-recorder buffer in log_buf[0..total_len].
+note Returns 0 if 100% intact; returns (1 + bad_record_index) on any tamper or corruption!
+fn bb_verify_log_mem total_len ulong to ulong
+bb_chain_reset
+off = ulong 0
+seq = ulong 0
+while lt off total_len bound 4096
+nxt = bb_verify_one_rec off total_len seq
+if eq nxt ulong 0
+put verify_stats 5 seq
+ret add seq ulong 1
+end
+off = nxt
+seq = add seq ulong 1
+end
+put verify_stats 0 seq
+ret ulong 0
+end
+
+note Read file path_buf[0..plen] into log_buf. Returns bytes read (>= 0) or -1 if missing/too large.
+fn bb_read_log_file plen ulong to long
+fd = int fopen path_buf ulong 0 plen int 0 int 0
+if lt fd int 0
+ret long -1
+end
+tot = ulong 0
+while lt tot BB_LOG_CAP bound 512
+n = read fd log_buf tot sub BB_LOG_CAP tot
+if le n long 0
+break
+end
+tot = add tot ulong n
+end
+c = fclose fd
+ret long tot
+end
+
+note Append one OBB1 record to path_buf[0..plen] for payload in_buf[0..raw_len].
+note Returns 0 on success, 1 on existing-log tamper, 2 on write failure.
+fn bb_append_record plen ulong raw_len ulong verdict ulong rule_id ulong to ulong
+existing = bb_read_log_file plen
+seq = ulong 0
+if ge existing long 0
+vrc = bb_verify_log_mem ulong existing
+if ne vrc ulong 0
+ret ulong 1
+end
+seq = get verify_stats 0
+else
+bb_chain_reset
+end
+bb_sha256_in raw_len
+clen = bb_compress raw_len
+bb_chain_compute seq verdict rule_id
+hdr = new uchar 144 0
+put hdr 0 uchar 79
+put hdr 1 uchar 66
+put hdr 2 uchar 66
+put hdr 3 uchar 49
+bb_put_u32_le hdr ulong 4 ulong 1
+bb_put_u64_le hdr ulong 8 seq
+bb_put_u64_le hdr ulong 16 verdict
+bb_put_u64_le hdr ulong 24 rule_id
+bb_put_u64_le hdr ulong 32 raw_len
+bb_put_u64_le hdr ulong 40 clen
+for i ulong 32
+put hdr add ulong 48 i get chain_head i
+put hdr add ulong 80 i get payload_sha i
+put hdr add ulong 112 i get chain_hash i
+put chain_head i get chain_hash i
+end
+note Open O_WRONLY|O_CREAT|O_APPEND = 1089, mode 0644 = 420
+fd = int fopen path_buf ulong 0 plen int 1089 int 420
+if lt fd int 0
+ret ulong 2
+end
+w1 = write fd hdr ulong 0 BB_REC_HDR
+if ne w1 long BB_REC_HDR
+c1 = fclose fd
+ret ulong 2
+end
+off = ulong 0
+while lt off clen bound 128
+w2 = write fd comp_buf off sub clen off
+if le w2 long 0
+c2 = fclose fd
+ret ulong 2
+end
+off = add off ulong w2
+end
+c3 = fclose fd
+put verify_stats 0 add seq ulong 1
+put verify_stats 3 raw_len
+put verify_stats 4 clen
+ret ulong 0
+end

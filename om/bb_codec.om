@@ -1,0 +1,234 @@
+note omega-blackbox/om/bb_codec.om: Pure seeded OM-2 lossless LZ77+RLE compressor/decompressor
+note Token byte:
+note   0x00..0x7F: literal run of (tag + 1) bytes (1..128)
+note   0x80..0xBF: RLE run of ((tag - 128) + 3) copies of next byte (3..66)
+note   0xC0..0xFF: LZ77 match of ((tag - 192) + 4) bytes (4..67) at u16 LE distance (1..65535)
+
+global lz_head uint 4096
+global lz_match_dist ulong 1
+
+fn bb_lz_hash pos ulong to ulong
+b0 = ulong get in_buf pos
+b1 = ulong get in_buf add pos ulong 1
+b2 = ulong get in_buf add pos ulong 2
+b3 = ulong get in_buf add pos ulong 3
+h = xor shl b0 ulong 5 xor shl b1 ulong 3 xor shl b2 ulong 1 b3
+h = mul h ulong 2654435761
+ret and shr h ulong 20 ulong 4095
+end
+
+fn bb_flush_lits lit_start ulong lit_len ulong out_pos ulong to ulong
+p = out_pos
+s = lit_start
+rem_l = lit_len
+while gt rem_l ulong 0 bound 1024
+chunk = rem_l
+if gt chunk ulong 128
+chunk = ulong 128
+end
+put comp_buf p uchar sub chunk ulong 1
+p = add p ulong 1
+i = ulong 0
+while lt i chunk bound 128
+put comp_buf p get in_buf add s i
+p = add p ulong 1
+i = add i ulong 1
+end
+s = add s chunk
+rem_l = sub rem_l chunk
+end
+ret p
+end
+
+fn bb_find_rle pos ulong n ulong to ulong
+b0 = get in_buf pos
+rle = ulong 1
+while and lt add pos rle n lt rle ulong 66 bound 66
+if ne get in_buf add pos rle b0
+break
+end
+rle = add rle ulong 1
+end
+ret rle
+end
+
+fn bb_match_len p1 ulong p2 ulong max_m ulong to ulong
+mlen = ulong 0
+while lt mlen max_m bound 67
+c1 = get in_buf add p1 mlen
+c2 = get in_buf add p2 mlen
+if ne c1 c2
+break
+end
+mlen = add mlen ulong 1
+end
+ret mlen
+end
+
+fn bb_find_lz pos ulong n ulong to ulong
+if gt add pos ulong 4 n
+ret ulong 0
+end
+h = bb_lz_hash pos
+p = ulong get lz_head h
+put lz_head h uint add pos ulong 1
+if eq p ulong 0
+ret ulong 0
+end
+p = sub p ulong 1
+if ge p pos
+ret ulong 0
+end
+d = sub pos p
+if or eq d ulong 0 gt d ulong 65535
+ret ulong 0
+end
+h = sub n pos
+if gt h ulong 67
+h = ulong 67
+end
+h = bb_match_len p pos h
+if lt h ulong 4
+ret ulong 0
+end
+put lz_match_dist 0 d
+ret h
+end
+
+fn bb_emit_lz out_p ulong mlen ulong to ulong
+d = get lz_match_dist 0
+put comp_buf out_p uchar add ulong 192 sub mlen ulong 4
+put comp_buf add out_p ulong 1 uchar and d ulong 255
+put comp_buf add out_p ulong 2 uchar and shr d ulong 8 ulong 255
+ret add out_p ulong 3
+end
+
+note Compress in_buf[0..n] -> comp_buf[0..ret]
+fn bb_compress n ulong to ulong
+if eq n ulong 0
+ret ulong 0
+end
+pos = ulong 0
+while lt pos ulong 4096 bound 4096
+put lz_head pos uint 0
+pos = add pos ulong 1
+end
+pos = ulong 0
+out_p = ulong 0
+lit_start = ulong 0
+lit_len = ulong 0
+while lt pos n bound 65536
+m = bb_find_rle pos n
+if ge m ulong 3
+if gt lit_len ulong 0
+out_p = bb_flush_lits lit_start lit_len out_p
+lit_len = ulong 0
+end
+put comp_buf out_p uchar add ulong 128 sub m ulong 3
+put comp_buf add out_p ulong 1 get in_buf pos
+out_p = add out_p ulong 2
+pos = add pos m
+lit_start = pos
+continue
+end
+m = bb_find_lz pos n
+if ge m ulong 4
+if gt lit_len ulong 0
+out_p = bb_flush_lits lit_start lit_len out_p
+lit_len = ulong 0
+end
+out_p = bb_emit_lz out_p m
+pos = add pos m
+lit_start = pos
+continue
+end
+if eq lit_len ulong 0
+lit_start = pos
+end
+lit_len = add lit_len ulong 1
+pos = add pos ulong 1
+if eq lit_len ulong 128
+out_p = bb_flush_lits lit_start lit_len out_p
+lit_len = ulong 0
+lit_start = pos
+end
+end
+if gt lit_len ulong 0
+out_p = bb_flush_lits lit_start lit_len out_p
+end
+ret out_p
+end
+
+fn bb_dec_lit ip ulong op ulong l ulong to void
+i = ulong 0
+while lt i l bound 128
+put dec_buf add op i get comp_buf add ip i
+i = add i ulong 1
+end
+end
+
+fn bb_dec_rle op ulong l ulong v uchar to void
+i = ulong 0
+while lt i l bound 66
+put dec_buf add op i v
+i = add i ulong 1
+end
+end
+
+fn bb_dec_lz op ulong l ulong dist ulong to void
+i = ulong 0
+while lt i l bound 67
+b = get dec_buf sub add op i dist
+put dec_buf add op i b
+i = add i ulong 1
+end
+end
+
+note Decompress comp_buf[0..clen] -> dec_buf[0..expected_raw]
+note Returns 0 on success (dec_len == expected_raw), 1 on malformed stream
+fn bb_decompress clen ulong expected_raw ulong to ulong
+if gt expected_raw BB_DEC_CAP
+ret ulong 1
+end
+ip = ulong 0
+op = ulong 0
+while lt ip clen bound 81920
+tag = ulong get comp_buf ip
+ip = add ip ulong 1
+if lt tag ulong 128
+l = add tag ulong 1
+if or gt add ip l clen gt add op l expected_raw
+ret ulong 1
+end
+bb_dec_lit ip op l
+ip = add ip l
+op = add op l
+continue
+end
+if lt tag ulong 192
+l = add sub tag ulong 128 ulong 3
+if or ge ip clen gt add op l expected_raw
+ret ulong 1
+end
+bb_dec_rle op l get comp_buf ip
+ip = add ip ulong 1
+op = add op l
+continue
+end
+l = add sub tag ulong 192 ulong 4
+if gt add ip ulong 2 clen
+ret ulong 1
+end
+tag = or ulong get comp_buf ip shl ulong get comp_buf add ip ulong 1 ulong 8
+ip = add ip ulong 2
+if or eq tag ulong 0 or gt tag op gt add op l expected_raw
+ret ulong 1
+end
+bb_dec_lz op l tag
+op = add op l
+end
+if ne op expected_raw
+ret ulong 1
+end
+ret ulong 0
+end

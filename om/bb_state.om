@@ -1,0 +1,35 @@
+note omega-blackbox/om/bb_state.om: Static zero-alloc slabs, rule IDs, and constants
+note Pure seeded OM-2: zero heap allocation, zero libc, hardware bounds-checked
+
+const BB_IN_CAP ulong 65536
+const BB_COMP_CAP ulong 81920
+const BB_DEC_CAP ulong 65536
+const BB_LOG_CAP ulong 262144
+const BB_OBUF_CAP ulong 16384
+const BB_REC_HDR ulong 144
+
+const RULE_ALLOW ulong 0
+const RULE_DESTRUCTIVE_FS ulong 1
+const RULE_DESTRUCTIVE_DB ulong 2
+const RULE_SECRET_EXFIL ulong 3
+const RULE_RCE_PIPE ulong 4
+const RULE_GIT_FORCE ulong 5
+const RULE_EGRESS_EXFIL ulong 6
+
+global in_buf uchar 65536
+global comp_buf uchar 81920
+global dec_buf uchar 65536
+global log_buf uchar 262144
+global obuf uchar 16384
+global olen ulong 1
+
+global path_buf uchar 512
+global path2_buf uchar 512
+global arg_buf uchar 4096
+global act_buf uchar 128
+
+global chain_head uchar 32
+global payload_sha uchar 32
+global chain_hash uchar 32
+global verify_stats ulong 8
+note verify_stats: [0]=records, [1]=allowed, [2]=blocked, [3]=raw_bytes, [4]=comp_bytes, [5]=last_bad_rec

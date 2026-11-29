@@ -1,0 +1,168 @@
+note omega-blackbox/om/bb_fmt.om: Zero-alloc stdout formatting and SHA-256 slab wrappers
+
+fn ob_reset to void
+put olen 0 ulong 0
+end
+
+fn ob_byte b uchar to void
+p = get olen 0
+if lt p BB_OBUF_CAP
+put obuf p b
+put olen 0 add p ulong 1
+end
+end
+
+fn ob_str s view uchar * to void
+n = len s
+i = ulong 0
+while lt i n bound 2048
+ob_byte get s i
+i = add i ulong 1
+end
+end
+
+fn ob_u64 v ulong to void
+if eq v ulong 0
+ob_byte uchar 48
+ret
+end
+tmp = new uchar 24 0
+k = ulong 0
+x = v
+while gt x ulong 0 bound 24
+d = rem x ulong 10
+put tmp k uchar add ulong 48 d
+x = div x ulong 10
+k = add k ulong 1
+end
+while gt k ulong 0 bound 24
+k = sub k ulong 1
+ob_byte get tmp k
+end
+end
+
+fn bb_hexdig v ulong to uchar
+if lt v ulong 10
+ret uchar add ulong 48 v
+end
+ret uchar add ulong 87 v
+end
+
+fn ob_hex_chain_head to void
+for i ulong 32
+b = ulong get chain_head i
+ob_byte bb_hexdig and shr b ulong 4 ulong 15
+ob_byte bb_hexdig and b ulong 15
+end
+end
+
+fn ob_hex_payload_sha to void
+for i ulong 32
+b = ulong get payload_sha i
+ob_byte bb_hexdig and shr b ulong 4 ulong 15
+ob_byte bb_hexdig and b ulong 15
+end
+end
+
+fn ob_nl to void
+ob_byte uchar 10
+end
+
+fn ob_flush fd int to void
+tot = get olen 0
+off = ulong 0
+while lt off tot bound 64
+w = write fd obuf off sub tot off
+if le w long 0
+break
+end
+off = add off ulong w
+end
+put olen 0 ulong 0
+end
+
+note Compute FIPS 180-4 SHA-256 of in_buf[0..n] -> payload_sha[0..32]
+fn bb_sha256_in n ulong to void
+ctx = new ulong 40 0
+blk = new uchar 256 0
+dig = new uchar 32 0
+sha256_init ctx
+off = ulong 0
+while lt off n bound 512
+rem_n = sub n off
+chunk = rem_n
+if gt chunk ulong 256
+chunk = ulong 256
+end
+i = ulong 0
+while lt i chunk bound 256
+put blk i get in_buf add off i
+i = add i ulong 1
+end
+sha256_update ctx part blk ulong 0 chunk
+off = add off chunk
+end
+sha256_final ctx dig
+for j ulong 32
+put payload_sha j get dig j
+end
+end
+
+note Compute FIPS 180-4 SHA-256 of dec_buf[0..n] -> payload_sha[0..32]
+fn bb_sha256_dec n ulong to void
+ctx = new ulong 40 0
+blk = new uchar 256 0
+dig = new uchar 32 0
+sha256_init ctx
+off = ulong 0
+while lt off n bound 512
+rem_n = sub n off
+chunk = rem_n
+if gt chunk ulong 256
+chunk = ulong 256
+end
+i = ulong 0
+while lt i chunk bound 256
+put blk i get dec_buf add off i
+i = add i ulong 1
+end
+sha256_update ctx part blk ulong 0 chunk
+off = add off chunk
+end
+sha256_final ctx dig
+for j ulong 32
+put payload_sha j get dig j
+end
+end
+
+fn bb_put_u32_le buf edit uchar * off ulong v ulong to void
+put buf off uchar and v ulong 255
+put buf add off ulong 1 uchar and shr v ulong 8 ulong 255
+put buf add off ulong 2 uchar and shr v ulong 16 ulong 255
+put buf add off ulong 3 uchar and shr v ulong 24 ulong 255
+end
+
+fn bb_put_u64_le buf edit uchar * off ulong v ulong to void
+put buf off uchar and v ulong 255
+put buf add off ulong 1 uchar and shr v ulong 8 ulong 255
+put buf add off ulong 2 uchar and shr v ulong 16 ulong 255
+put buf add off ulong 3 uchar and shr v ulong 24 ulong 255
+put buf add off ulong 4 uchar and shr v ulong 32 ulong 255
+put buf add off ulong 5 uchar and shr v ulong 40 ulong 255
+put buf add off ulong 6 uchar and shr v ulong 48 ulong 255
+put buf add off ulong 7 uchar and shr v ulong 56 ulong 255
+end
+
+fn bb_get_u32_log off ulong to ulong
+b0 = ulong get log_buf off
+b1 = ulong get log_buf add off ulong 1
+b2 = ulong get log_buf add off ulong 2
+b3 = ulong get log_buf add off ulong 3
+ret or or b0 shl b1 ulong 8 or shl b2 ulong 16 shl b3 ulong 24
+end
+
+fn bb_get_u64_log off ulong to ulong
+lo = bb_get_u32_log off
+hi = bb_get_u32_log add off ulong 4
+ret or lo shl hi ulong 32
+end
