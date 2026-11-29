@@ -7,7 +7,7 @@ OMC="${OMC:-$HOME/.local/bin/omc}"
 
 mkdir -p bin
 
-UNITS="om/sha2.om om/bb_state.om om/bb_fmt.om om/bb_policy.om om/bb_codec.om om/bb_chain.om om/bb_main.om"
+UNITS="om/sha2.om om/bb_state.om om/bb_fmt.om om/bb_pq.om om/bb_policy.om om/bb_codec.om om/bb_chain.om om/bb_main.om"
 
 # 1. Native Apple Silicon macOS Mach-O
 { printf 'target a64macos\nom2\n'; cat $UNITS; } | "$OMC" > bin/omega-blackbox-macos.tmp

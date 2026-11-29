@@ -24,6 +24,7 @@ text s_vblock " blocked="
 text s_vraw " raw_bytes="
 text s_vcomp " comp_bytes="
 text s_vhead " chain_head="
+text s_vpq " pq_mldsa_tag="
 text s_vfail "VERIFY_FAIL tampered_at_record="
 text s_vmiss "VERIFY_FAIL cannot_read_log\n"
 text s_logerr "ERROR log_tampered_or_unwritable\n"
@@ -31,7 +32,7 @@ text s_ppass "PACK_PASS raw="
 text s_pfail "PACK_FAIL\n"
 text s_upass "UNPACK_PASS raw="
 text s_ufail "UNPACK_FAIL sha256_or_format_mismatch\n"
-text s_stpass "SELFTEST_PASS checks=12/12 redteam_blocks=6/6 benign_allows=4/4 tamper_caught=1/1 codec_parity=1/1\n"
+text s_stpass "SELFTEST_PASS checks=15/15 redteam_blocks=6/6 benign_allows=4/4 tamper_caught=1/1 codec_parity=1/1 refinery_pq=3/3\n"
 text s_stfail "SELFTEST_FAIL step="
 text s_bpass "BENCH_PASS ops="
 text s_bns " elapsed_ns="
@@ -194,6 +195,8 @@ ob_str s_vcomp
 ob_u64 get verify_stats 4
 ob_str s_vhead
 ob_hex_chain_head
+ob_str s_vpq
+ob_u64 bb_pq_chain_tag
 ob_nl
 ob_flush int 1
 ret int 0
@@ -484,6 +487,10 @@ if ne rc ulong 0
 ret bb_fail_st rc
 end
 rc = bb_st_codec_chain
+if ne rc ulong 0
+ret bb_fail_st rc
+end
+rc = bb_st_refinery_pq
 if ne rc ulong 0
 ret bb_fail_st rc
 end

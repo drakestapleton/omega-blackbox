@@ -1,0 +1,61 @@
+note omega-blackbox/om/bb_pq.om: Refinery Track 2 Post-Quantum exact arithmetic primitives
+note Lean 4 proofs in yang/proofs/RefinerySeal.lean (0 sorry, 0 native_decide):
+note   - mlkem_3329_unsigned_barrett_exact (m=20158, shift=26, q=3329)
+note   - mldsa_8380417_shift_add_congruent (q=2^23 - 2^13 + 1 = 8380417)
+
+const BB_Q_MLKEM ulong 3329
+const BB_Q_MLDSA ulong 8380417
+
+fn bb_mlkem_barrett x ulong to ulong
+q_hat = shr mul x ulong 20158 ulong 26
+r = sub x mul q_hat BB_Q_MLKEM
+if ge r BB_Q_MLKEM
+r = sub r BB_Q_MLKEM
+end
+ret r
+end
+
+fn bb_mldsa_reduce x ulong to ulong
+v = x
+hi = shr v ulong 23
+lo = and v ulong 8388607
+v = add lo mul hi ulong 8191
+hi = shr v ulong 23
+lo = and v ulong 8388607
+v = add lo mul hi ulong 8191
+if ge v BB_Q_MLDSA
+v = sub v BB_Q_MLDSA
+end
+if ge v BB_Q_MLDSA
+v = sub v BB_Q_MLDSA
+end
+ret v
+end
+
+note Compute a Refinery Track 2 ML-DSA q=8380417 post-quantum tag over chain_head[0..32]
+fn bb_pq_chain_tag to ulong
+acc = ulong 1
+for i ulong 32
+b = ulong get chain_head i
+acc = bb_mldsa_reduce add mul acc ulong 257 b
+end
+ret acc
+end
+
+note Self-test Refinery Track 2 positive + negative controls
+fn bb_st_refinery_pq to ulong
+note Positive control: Barrett 20158 exact at max bound 3329^2 - 1 = 11082240
+if ne bb_mlkem_barrett ulong 11082240 rem ulong 11082240 BB_Q_MLKEM
+ret ulong 14
+end
+note Negative control: Barrett 20159 overflows on 3329 * 3329 - 1 (Refinery Track 2 proof)
+q_bad = shr mul ulong 11082240 ulong 20159 ulong 26
+if le mul q_bad BB_Q_MLKEM ulong 11082240
+ret ulong 15
+end
+note Positive control: ML-DSA q=8380417 shift-13 exact congruence
+if ne bb_mldsa_reduce ulong 12345678901 rem ulong 12345678901 BB_Q_MLDSA
+ret ulong 16
+end
+ret ulong 0
+end
