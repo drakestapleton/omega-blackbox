@@ -1,0 +1,27 @@
+# omega-blackbox Hardware Bottleneck Receipt (2026-11-29)
+
+## Test Machines
+1. Apple Silicon macOS: Apple M2, macOS 26.6.2 (`bin/omega-blackbox-macos`, 116,816 B Mach-O arm64)
+2. DGX Spark Linux ARM64: NVIDIA Grace Cortex-X925/A725, Linux 7.0.0-1019-nvidia aarch64 (`bin/omega-blackbox-linux-arm64`, 75,268 B static ELF; `ldd`: `not a dynamic executable`)
+
+## Real Human Bottleneck: Agent Action Gate Latency + RAM + Firewall Throughput vs Python 3
+- Action payload: `cargo test -p core`
+- Apple M2 macOS (20 cold-start runs):
+  - omega-blackbox : median=3.36 ms (min=2.42 ms), peak_rss=1,488 KB
+  - python3        : median=50.26 ms (min=24.49 ms), peak_rss=17,808 KB
+  - Delta          : 15.0x faster cold-start, 12.0x lower peak RAM
+  - Sustained 20k scan: omega-blackbox=487,902 ops/sec (2,049 ns/op) vs python3 re=282,793 ops/sec (3,536 ns/op) -> 1.73x faster than C-backed Python regex with zero C and zero ReDoS
+- DGX Spark Grace Linux ARM64 (20 cold-start runs):
+  - omega-blackbox : median=0.139 ms (min=0.086 ms), peak_rss=192 KB
+  - python3        : median=8.207 ms (min=7.892 ms), peak_rss=9,448 KB
+  - Delta          : 59.2x faster cold-start, 49.2x lower peak RAM
+  - Sustained 20k scan: omega-blackbox=714,955 ops/sec (1,398 ns/op)
+
+## Cross-Chip Bit-Exact SHA-256 & Selftest Parity
+- Apple M2 macOS        : ALLOW rule=ALLOW sha256=482b0b8579c98d5a68d193a9f78146ea0fccb2e246a246596cb5c4208eeb02c5
+- DGX Spark Grace ARM64 : ALLOW rule=ALLOW sha256=482b0b8579c98d5a68d193a9f78146ea0fccb2e246a246596cb5c4208eeb02c5
+- Spark selftest        : SELFTEST_PASS checks=15/15 redteam_blocks=6/6 benign_allows=4/4 tamper_caught=1/1 codec_parity=1/1 refinery_pq=3/3
+- JSONL pack/unpack     : 47,600 B -> 2,419 B (19.7x, 94.9% smaller), byte-exact unpack SHA-256=0e36509e93f8177412d3f17813d68b34b2341fabe756c00e372acfc158c1a10c
+
+## Exclusions / NOT_RUN
+- `bin/omega-blackbox-linux-x86_64` compiled cleanly (539,357 B static ELF); x86_64 physical execution is NOT_RUN.
