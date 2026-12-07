@@ -1,0 +1,49 @@
+# omega-blackbox-zk Cross-Platform Bit-Exact Parity Receipt (2026-12-07)
+
+## Verified Hardware Nodes (CPU Exact Crypto — Zero GPU Touch)
+1. **Apple Silicon macOS (`arm64`):**
+   - `bin/omega-blackbox-macos`: `133,232 B` Mach-O arm64 (ad-hoc codesigned)
+   - `bin/omega-blackbox-zk-macos`: `166,080 B` Mach-O arm64 (ad-hoc codesigned)
+2. **DGX Spark Grace Linux (`aarch64`):**
+   - `bin/omega-blackbox-linux-arm64`: `74,052 B` static ELF (`ldd`: `not a dynamic executable`)
+   - `bin/omega-blackbox-zk-linux-arm64`: `113,724 B` static ELF (`ldd`: `not a dynamic executable`)
+
+## Cryptographic Parameter Floors (2026-11-28 Audit Standard)
+- **RLWE BFV FHE (HES v1.1 128-bit):** `N=4096`, `log2(Q)=108 <= 109`, `sigma=3.2`, ternary secret, `Depth=2`, `t=257`, `0` decryption mismatches, `51 b` Depth-2 noise budget.
+- **ZK-STARK FRI:** Goldilocks `field_bits=64`, `extension_degree=2` (`F_{p^2}`, `128 b` challenge field), `blowup_factor=16`, `fri_rounds=9`, `fri_queries=44`, `pow_grinding_bits=16`, `conjectured_soundness_bits=128`, `proven_johnson_bits=104` (`>= 100`).
+
+## Static Purity (`omega-inspector scan --strict --json`, BOTH Nodes)
+- `om/bb_chain.om`   : `rc=0 CLEAN` (`max_regs=10`, `reg_over=0`)
+- `om/bb_codec.om`   : `rc=0 CLEAN` (`max_regs=10`, `reg_over=0`)
+- `om/bb_fmt.om`     : `rc=0 CLEAN` (`max_regs=11`, `reg_over=0`)
+- `om/bb_main.om`    : `rc=0 CLEAN` (`max_regs=11`, `reg_over=0`)
+- `om/bb_policy.om`  : `rc=0 CLEAN` (`max_regs=11`, `reg_over=0`)
+- `om/bb_pq.om`      : `rc=0 CLEAN` (`max_regs=4`,  `reg_over=0`)
+- `om/bb_state.om`   : `rc=0 CLEAN` (`max_regs=0`,  `reg_over=0`)
+- `om/sha2.om`       : `rc=0 CLEAN` (`max_regs=14`, `reg_over=0`)
+- `om/omega_blackbox_zk.om` : `rc=0 CLEAN` (`171` fns, `max_regs=15`, `reg_over=0`)
+
+## 9/9 Bit-Exact SHA-256 Artifact Parity (Apple Silicon macOS == DGX Spark Grace Linux)
+
+| Domain | Artifact | Size (bytes) | Apple Silicon macOS & DGX Spark Grace SHA-256 (Identical) |
+|---|---|---:|---|
+| Reference (Paper 10.5281/zenodo.24753714) | `private_ai_fhe_witness.bin` | 294,912 | `b6ed97c13aafc7620fef146336254bfa2acd3d88b03e32a8bb441ded1ac32fab` |
+| Reference (Paper 10.5281/zenodo.24753714) | `private_ai_flight_receipt.omfr` | 279,360 | `dfa589f68f9d6432f4c2348296ff884c0607f4f2b70c9768fac01223d3561a2a` |
+| Reference (Paper 10.5281/zenodo.24753714) | `private_ai_stark_proof.bin` | 279,168 | `17a415b4db8967599bb1f584549e347c59e01d5a109cdc86ee8f380c772859ad` |
+| Healthcare / Genomic HIPAA | `healthcare_hipaa_fhe_witness.bin` | 294,912 | `36fd9d6e33d7ca302e477c0de99924628a057ec5f17079889b7d8872e8910ff0` |
+| Healthcare / Genomic HIPAA | `healthcare_hipaa_receipt.omfr` | 279,360 | `e5ee3e2ee4f4f1db0d0f163518a7fb7757cd7f81b753733c7b4a6827ef3bb3ce` |
+| Healthcare / Genomic HIPAA | `healthcare_hipaa_stark_proof.bin` | 279,168 | `12ebdcbdfeb27aba1b9860003b5fa70a23bb3973528fcc6e2befe966878e4185` |
+| Finance / Regulated Audit | `finance_audit_fhe_witness.bin` | 294,912 | `affa5632bf11b5625721e6d8b4d68cd40dfa0056a9e4967784cf9158799477e9` |
+| Finance / Regulated Audit | `finance_audit_receipt.omfr` | 279,360 | `430635a3e7642f26d77fa1fcda86403c75493c1b3994b1b0ee25cd2b6b7f9061` |
+| Finance / Regulated Audit | `finance_audit_stark_proof.bin` | 279,168 | `7bf2c35f049036aa9fffa558eb42669fb8e3cbea43351c9c85f066df0d1b1937` |
+
+## Standalone FRI STARK Verification Timings & Negative Controls
+- **Reference (`selftest`):** `0` BFV mismatches (`51 b` Depth-2 noise budget), `115.9 ms` MacBook / `96.8–119.4 ms` Spark verify, `5/5` tamper controls rejected.
+- **Healthcare HIPAA (`demo-healthcare`):** `0` BFV mismatches (`51 b` noise budget), `115.2 ms` MacBook / `163.3–168.7 ms` Spark standalone verify, `5/5` internal + `2/2` external OS-level 1-bit tamper controls rejected (`header_rc=107`, `stark_rc=10`), raw PHI/genome exfil blocked (`exit=2`).
+- **Finance Audit (`demo-finance`):** `0` BFV mismatches (`51 b` noise budget), `118.2 ms` MacBook / `104.2–181.6 ms` Spark standalone verify, `5/5` internal + `2/2` external OS-level 1-bit tamper controls rejected (`policy_rc=107`, `witness_rc=106`), raw SSN/PAN exfil blocked (`exit=2`).
+- **OpenAI Proxy Loopback Self-Test (`proxy/omega_openai_guard.py --self-test`):** `PASS` on BOTH nodes (`chain_head=7385ba1f496ee6ae6c5427c1382e213a15734bb2ac267183110b436891a8b839`, `pq_mldsa_tag=5511858`, identical on MacBook and Spark).
+- **Lean 4 (`proofs/PfrPrivateAiZk.lean`):** `PASS` on Lean 4.32.2 (MacBook) and Lean 4.36.0 (DGX Spark), `12/12` theorems, `6/6` broken-model controls refuted, `0 sorry`, `0 native_decide`, depends on axioms: [propext, Quot.sound].
+
+## Honest Exclusions / `NOT_RUN`
+- Live Spark GPU `q36-serve` inference through `proxy/omega_openai_guard.py`: `NOT_RUN` in this CPU/FHE/STARK gate.
+- `bin/omega-blackbox-zk-linux-x86_64` execution on physical x86_64 hardware: `NOT_RUN` (compiled cleanly; execution verified on arm64 macOS and aarch64 Linux).

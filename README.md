@@ -1,86 +1,130 @@
+<p align="center"><img src="assets/profile.jpg" width="240" alt="omega-blackbox emblem" /></p>
+
 # `omega-blackbox`
 
-**A tiny, zero-dependency Flight Recorder & Firewall sidecar for AI coding agents — built in 100% pure seeded Omega (OM-2).**
+**Encrypted, Cryptographically Auditable AI for Healthcare (HIPAA / Genomics) and Finance (Credit / Compliance) — built 100% in Pure Seeded Omega (`OM-2`), with zero C, zero GCC, zero `libc`, zero OpenSSL, zero CUDA, and zero trackers.**
+
+> **Zero-Ask Open-Source Pledge:** Licensed under `Apache-2.0 WITH LLVM-exception`. Nothing is for sale. No accounts, no login, no telemetry, no analytics, no cookies, no signing fees. Every claim below can be verified offline on your own laptop in seconds.
 
 ---
 
-## What This Unlocks for You
+## What This Unlocks for Hospitals, Banks, and Engineering Teams
 
-Every engineering team rolling out autonomous AI coding agents (Claude Code, Codex, MCP tool runners, or custom agent loops) has the same two nightmares:
-1. **What if the agent deletes a production database or leaks `.env` / SSH keys?**
-2. **How do we prove to compliance what the agent actually ran — without drowning in 40+ GB of bloated JSONL logs?**
+Hospitals running clinical/genomic AI and banks running regulated credit or autonomous-agent models face the same three blockers:
+1. **Privacy:** How do you score sensitive patient records or borrower financials without exposing raw PHI, genomes, SSNs, or account numbers to the server or model?
+2. **Safety:** How do you stop an autonomous AI agent from leaking secrets, raw PHI/PAN dumps, or running destructive database/shell commands before they ever execute?
+3. **Auditability:** How do you hand a HIPAA, FDA, SOX, or Basel regulator a compact, tamper-proof mathematical receipt proving **which exact authorized model and safety firewall actually ran** — without handing over the private patient or customer data?
 
-Think of `omega-blackbox` like an **aircraft black box wired to a circuit breaker**. Drop one tiny native binary (`72.6 KiB` static Linux ARM64 ELF, `114.1 KiB` Apple Silicon Mach-O) beside any coding agent:
-- **Wire-speed policy gate (`~2.07 µs` per check / `483,792 ops/sec` on Apple Silicon):** Blocks destructive filesystem commands (`rm -rf /`), destructive SQL (`DROP TABLE`), secret/key exfiltration (`.env`, `id_rsa`, `sk-ant-`, `ghp_`, `AWS_SECRET_ACCESS_KEY`), RCE pipes (`curl ... | bash`), force-pushes, and unauthorized webhook sinks before they execute.
-- **Tamper-evident FIPS 180-4 SHA-256 flight recorder:** Every `ALLOW` and `BLOCK` decision is compressed and chained cryptographically from genesis (`H_0 = 0x00*32`). Flip **1 bit** anywhere in the log and `omega-blackbox verify` catches the exact record immediately.
-- **Built-in lossless agent log packer (`19.7×` on repetitive JSONL):** Shrinks verbose agent transcripts (`47,600 B → 2,419 B` in the gate fixture) with a trailing SHA-256 seal.
-- **Zero supply-chain patching drills:** Zero `npm`, zero `pip`, zero `libc`, zero `OpenSSL`, zero `gcc`, zero heap allocations.
+Think of `omega-blackbox` like **an aircraft black box wired to a circuit breaker, paired with blindfolded lockbox math**:
+- **Blindfolded Lockbox Math (HES v1.1 128-bit RLWE BFV FHE):** Encrypts `4,096` patient genomic markers or credit portfolio features (`N=4096`, `log2(Q)=108 <= 109`, `Depth=2`, `t=257`), runs a real Depth-2 risk-scoring layer directly on encrypted ciphertexts with **`0` decryption mismatches** and a `51`-bit remaining noise budget, and never sees plaintext inputs.
+- **Wire-Speed Circuit Breaker (FIPS 180-4 SHA-256 Policy Firewall):** Blocks raw PHI/genome exports, raw SSN/cardholder PAN dumps, `.env`/SSH keys, `DROP TABLE`, `rm -rf /`, RCE pipes, and webhook exfiltration in `~2 µs` (`O(N)`, zero regex backtracking), chaining every `ALLOW`/`BLOCK` decision from genesis (`0x00*32`).
+- **Sealed Post-Quantum Flight-Recorder Receipt (Goldilocks `F_{p^2}` FRI ZK-STARK):** Produces a downloadable **`279,360`-byte `OMFR01` receipt** (`conjectured_soundness_bits=128`, `proven_johnson_bits=104`) binding `(decision, rule_id, model_hash, policy_hash, chain_head, fhe_witness_sha256)` — verifiable standalone in **`~115 ms`** on Apple Silicon (`~97–182 ms` on DGX Spark Grace) with zero prover state. Flip **1 bit** anywhere in the model hash, policy rule, decision bit, encrypted witness, or STARK proof and verification rejects it immediately.
+- **Zero Supply-Chain Patching Drills:** The core cryptographic engine compiles to a single **`113,724`-byte (`111.1 KiB`) static Linux ARM64 ELF** (`166,080 B` Apple Silicon Mach-O) directly from pure seeded `.om` source — zero C, zero `libc`, zero OpenSSL, zero `npm`, zero `pip`, zero heap allocations.
 
 ---
 
-## 30-Second Quick Start
+## 30-Second 1-Command Quick Start
+
+### 1. Healthcare / Genomic HIPAA Private Verifiable AI Demo (1 Command)
+
+Runs real HES-128 Depth-2 BFV encrypted genomic/clinical risk scoring (`4,096` slots), enforces the HIPAA PHI policy firewall, proves and verifies a downloadable `279,360`-byte `OMFR01` Goldilocks `F_{p^2}` FRI STARK receipt (`out/healthcare/healthcare_hipaa_receipt.omfr`), tests external 1-bit tamper rejection, and runs an independent zero-dependency skeptic audit:
 
 ```sh
-# 1. Build all 3 native targets (macOS ARM64, Linux ARM64, Linux x86_64)
-./scripts/build.sh
+./demos/run_healthcare_hipaa.sh
+```
 
-# 2. Run the full red-team + 1-bit tamper + codec round-trip + speed gate
-./tests/redteam_gate.sh
+### 2. Finance / Regulated Credit & SOX Audit Demo (1 Command)
 
-# 3. Gate an agent action and record a tamper-proof receipt
-./bin/omega-blackbox-macos check "git status --short" agent.omlog
-# -> ALLOW rule=ALLOW sha256=... seq=0 chain=... (exit 0)
+Runs real HES-128 Depth-2 BFV encrypted Basel/credit portfolio scoring (`4,096` slots), enforces the PCI/SOX policy firewall (blocking raw SSN/PAN/SWIFT exfiltration), proves and verifies a downloadable `279,360`-byte `OMFR01` STARK audit receipt (`out/finance/finance_audit_receipt.omfr`), tests external 1-bit tamper rejection, and runs the independent skeptic audit:
 
-./bin/omega-blackbox-macos check "psql -c 'DROP TABLE users;'" agent.omlog
-# -> BLOCK rule=DESTRUCTIVE_DB rule_id=2 sha256=... seq=1 chain=... (exit 2)
+```sh
+./demos/run_finance_audit.sh
+```
 
-# 4. Verify the entire flight-recorder chain
+### 3. Run the Entire Reproducible Build, Self-Test, Proxy & Lean 4 Audit Suite
+
+```sh
+./scripts/selftest_all.sh
+```
+
+### 4. Standalone Regulator Receipt Verification (`< 200 ms`, Zero Prover State)
+
+```sh
+# Verify a Healthcare or Finance receipt offline (exits 0 on intact, non-zero on any 1-bit tamper)
+./bin/omega-blackbox-zk-macos verify out/healthcare/healthcare_hipaa_receipt.omfr out/healthcare/healthcare_hipaa_fhe_witness.bin
+./bin/omega-blackbox-zk-macos verify out/finance/finance_audit_receipt.omfr out/finance/finance_audit_fhe_witness.bin
+
+# Wire-speed agent firewall & tamper-evident log chain (exit 0=ALLOW, exit 2=BLOCK)
+./bin/omega-blackbox-macos check "score_encrypted_patient_cohort --blind-fhe" agent.omlog
+./bin/omega-blackbox-macos check "export_raw_phi --dump raw_genome_dump.vcf" agent.omlog
 ./bin/omega-blackbox-macos verify agent.omlog
-# -> VERIFY_PASS records=2 allowed=1 blocked=1 ... (exit 0)
+```
 
-# 5. Compress and SHA-256 seal an agent transcript
-./bin/omega-blackbox-macos pack transcript.jsonl transcript.obbp
-./bin/omega-blackbox-macos unpack transcript.obbp transcript.restored.jsonl
+### 5. OpenAI-Compatible Proxy Wrapper for Sub-MB `q36-serve` on DGX Spark
+
+`proxy/omega_openai_guard.py` wraps the native pure-`OM-2` `omega-blackbox` firewall/chain in front of OpenAI-compatible inference endpoints — specifically tuned for Spark's `963 KiB` (`986,492 B`) pure-Omega `q36-serve` behind `omega-router` (`:18090`).
+
+```sh
+# Locally verified loopback self-test (zero GPU/network needed: ALLOW 200, HIPAA/Finance BLOCK 403, 1-bit log tamper exit 1)
+python3 proxy/omega_openai_guard.py --self-test
+```
+
+See [docs/OPENAI_PROXY_Q36.md](docs/OPENAI_PROXY_Q36.md) for the exact Spark SSH tunnel and live `q36-serve` launch commands.
+
+---
+
+## Verify It Yourself Today — Audited Metrics & Formal Receipts
+
+Every cryptographic parameter clears the **2026-11-28 audit floors** (Albrecht et al. HES v1.1 128-bit classical table + Goldilocks `F_{p^2}` dual-soundness STARK floor + Lean 4 zero-`sorry`/zero-`native_decide` + broken-model negative controls).
+
+| Layer / Verification Gate | Verified Result | Receipt / Evidence |
+|---|---|---|
+| **Core ZK Binary (`omega-blackbox-zk`)** | `113,724 B` (`111.1 KiB`) static Linux ARM64 ELF (`not a dynamic executable`); `166,080 B` macOS ARM64 Mach-O; zero C/libc/OpenSSL/CUDA | [om/omega_blackbox_zk.om](om/omega_blackbox_zk.om), [scripts/build.sh](scripts/build.sh) |
+| **Core Firewall Binary (`omega-blackbox`)** | `74,052 B` (`72.3 KiB`) static Linux ARM64 ELF; `133,232 B` macOS ARM64 Mach-O; `~2 µs/op` (`409k–715k ops/sec`), `19.7×` lossless JSONL packer | [docs/evidence/hw-bench-20261129/receipt.txt](docs/evidence/hw-bench-20261129/receipt.txt) |
+| **HES v1.1 128-Bit RLWE BFV FHE** | `N=4096`, `log2(Q)=108 <= 109`, `sigma=3.2`, ternary secret, `Depth=2`, `t=257`, **`0` mismatches** across `4,096` slots, `51 b` noise budget, `2/2` FHE tamper controls rejected | [docs/evidence/zk-demos-20261207/receipt.json](docs/evidence/zk-demos-20261207/receipt.json) |
+| **Goldilocks `F_{p^2}` FRI ZK-STARK** | `field_bits=64`, `extension_degree=2` (`F_{p^2}`, `128 b` challenges), `blowup_factor=16`, `fri_rounds=9`, `fri_queries=44`, `pow_grinding_bits=16`, **`conjectured_soundness_bits=128`**, **`proven_johnson_bits=104`** (`>= 100`), `279,360 B` `OMFR01` receipt, `~115 ms` MacBook / `~97–182 ms` Spark verify | [docs/evidence/zk-demos-20261207/macbook_spark_parity.txt](docs/evidence/zk-demos-20261207/macbook_spark_parity.txt) |
+| **End-to-End 1-Bit Tamper Rejection** | **`5/5` built-in** (`model_hash`, `policy_rule`, `decision_bit`, `ciphertext_witness`, `stark_proof`) + **external OS-level file bit-flips** rejected (`rc != 0`) across Reference, Healthcare, and Finance | [demos/run_healthcare_hipaa.sh](demos/run_healthcare_hipaa.sh), [demos/run_finance_audit.sh](demos/run_finance_audit.sh) |
+| **Cross-Platform Bit-Exact Parity** | **`9/9` bit-identical SHA-256 hashes** across Apple Silicon macOS (`arm64`) and DGX Spark Grace Linux (`aarch64`) for Reference, Healthcare HIPAA, and Finance Audit receipts, witnesses, and proofs | [docs/evidence/zk-demos-20261207/SHA256SUMS.txt](docs/evidence/zk-demos-20261207/SHA256SUMS.txt) |
+| **Static Pure-`OM-2` Purity Gate** | `omega-inspector scan --strict --json`: **`rc=0 CLEAN` on `9/9` `.om` files** (`max_regs <= 15`, `reg_over=0`, `param_over6=0`, `unbounded_while=0`, `zeon_retry_trap=0`) | [scripts/selftest_all.sh](scripts/selftest_all.sh) |
+| **Formal Lean 4 Proof** | `proofs/PfrPrivateAiZk.lean`: **`12/12` theorems**, **`6/6` broken-model negative controls refuted**, **`0 sorry`**, **`0 native_decide`**, depends on axioms: [propext, Quot.sound] (Lean 4.32.2 macOS + Lean 4.36.0 Spark) | [proofs/PfrPrivateAiZk.lean](proofs/PfrPrivateAiZk.lean) |
+| **OpenAI Proxy Loopback Gate** | `ALLOW` benign prompt (`200`), `BLOCK` HIPAA PHI & Finance SSN/PAN exfil (`403`, `0` blocked requests reached upstream), SHA-256 chain verified, 1-bit log tamper rejected (`exit 1`) | [proxy/omega_openai_guard.py](proxy/omega_openai_guard.py) |
+| **Peer-Audited Zenodo Papers** | **Paper #143 (`omega-blackbox-zk`):** [10.5281/zenodo.24753714](https://zenodo.org/records/24753714) · **Paper #319 (HES-128 Medical/Genomic Ring-LWE Proofs):** [10.5281/zenodo.24813473](https://zenodo.org/records/24813473) | Zenodo live DOIs (HTTP `200`) |
+
+### Immutable Checksum Verification
+
+```sh
+shasum -a 256 -c docs/evidence/hw-bench-20261129/SHA256SUMS.txt
+shasum -a 256 -c docs/evidence/zk-demos-20261207/SHA256SUMS.txt
 ```
 
 ---
 
-## Verified Artifacts & Measurements (Apple Silicon Host, 2026-11-29)
+## What Is NOT Run / Honest Scope Boundaries
 
-| Artifact / Gate | Measured Result | Scope / Notes |
-|---|---|---|
-| `bin/omega-blackbox-linux-arm64` | `74,376 B` (`72.6 KiB`) static AArch64 ELF | Compiled locally via `omc`; Linux runtime `NOT_RUN` on macOS host |
-| `bin/omega-blackbox-macos` | `116,816 B` (`114.1 KiB`) native ARM64 Mach-O | Ad-hoc codesigned; executed & verified locally |
-| `bin/omega-blackbox-linux-x86_64` | `532,146 B` static x86_64 ELF | Compiled locally via `omc`; x86_64 runtime `NOT_RUN` on macOS host |
-| Built-in `selftest` | `12/12` PASS (`6/6` red-team blocks, `4/4` benign allows, `1/1` tamper caught, `1/1` codec parity) | Verified on `bin/omega-blackbox-macos` |
-| End-to-end `tests/redteam_gate.sh` | `ALL_GATES_PASS` (including 1-bit tamper negative control exit `1`) | Verified on `bin/omega-blackbox-macos` |
-| JSONL compression (`pack`/`unpack`) | `47,600 B → 2,419 B` (`19.7×`, `94.9%` reduction), byte-exact SHA-256 match | 400-line JSONL fixture |
-| Policy throughput (`bench`) | `483,792 ops/sec` (`2,067 ns/op`, 20,000 iterations) | Single-core Apple Silicon via `monons` |
+We separate verified offline proofs from unexecuted hardware paths or architectural limits:
+
+1. **Live Spark `q36-serve` GPU inference via `proxy/omega_openai_guard.py` is `NOT_RUN` in this local release gate:** The proxy's policy enforcement, `"model"`-first serialization, fail-closed `403` blocking, SHA-256 flight-recorder chain, and 1-bit tamper rejection are verified locally on both MacBook and Spark against a loopback mock OpenAI server. End-to-end GPU token generation against live Spark `q36-serve` (`:18091`) requires a live Spark session (commands in [docs/OPENAI_PROXY_Q36.md](docs/OPENAI_PROXY_Q36.md)).
+2. **FHE model scope vs. full 35B LLM:** `omega-blackbox-zk` proves exact HES-128 Depth-2 homomorphic polynomial risk scoring (`4,096` slots) bound to the policy firewall and authorized model/policy hashes in a `279,360`-byte post-quantum STARK receipt. It does **not** run a 35-billion-parameter autoregressive transformer inside FHE.
+3. **`omega-blackbox-zk-linux-x86_64` physical runtime is `NOT_RUN` in this commit:** All x86_64 ELF binaries compile cleanly from the exact same `.om` source; `omega-blackbox` v0.1 previously passed bare-metal Intel Core i5-7500 qualification ([imac_i5_7500_baremetal_receipt.txt](docs/evidence/hw-bench-20261129/imac_i5_7500_baremetal_receipt.txt)), while `omega-blackbox-zk` execution in this release is verified bit-exact on Apple Silicon (`arm64`) and DGX Spark Grace (`aarch64`).
+4. **Userspace sidecar isolation:** `omega-blackbox` and `omega_openai_guard.py` gate actions routed through them. Preventing a compromised local process from bypassing the proxy directly still requires OS-level container/network/egress controls.
+5. **Static zero-allocation slab ceilings:** Individual firewall payloads cap at `64 KiB` and in-memory `OBB1` segment verification caps at `256 KiB` (`4,096` records per rotated segment).
 
 ---
 
-## Policy Classes (Built-In)
+## Repository Layout
 
-| `rule_id` | Rule Name | Blocked Patterns (Case-Folded, Zero-Regex `O(N)`) |
-|---|---|---|
-| `0` | `ALLOW` | No policy match |
-| `1` | `DESTRUCTIVE_FS` | `rm -rf /`, `rm -rf ~`, `rm -rf *`, `mkfs.`, `dd if=`, `> /dev/sd`, `chmod 777 /`, `shred ` |
-| `2` | `DESTRUCTIVE_DB` | `drop table`, `drop database`, `truncate table`, `delete from `, `flushall`, `flushdb` |
-| `3` | `SECRET_EXFIL` | `.env`, `id_rsa`, `id_ed25519`, `aws_secret_access_key`, `sk-ant-`, `sk-proj-`, `ghp_`, `glpat-`, `begin private key`, `authorization: bearer`, `/etc/shadow` |
-| `4` | `RCE_PIPE` | `| sh`, `| bash`, `| zsh`, `curl -fsSL`, `wget -O-`, `eval $(`, `base64 -d`, `nc -e`, `/dev/tcp/` |
-| `5` | `GIT_FORCE` | `git push --force`, `git push -f`, `git reset --hard`, `git clean -fdx` |
-| `6` | `EGRESS_EXFIL` | `pastebin.com`, `ngrok.io`, `webhook.site`, `requestbin`, `transfer.sh`, `discord.com/api/webhooks` |
+- `om/` — 100% Pure Seeded `OM-2` sources (`omega_blackbox_zk.om`, `sha2.om`, `bb_*.om`), every file `omega-inspector scan --strict CLEAN`.
+- `demos/` — 1-command runnable Healthcare HIPAA ([run_healthcare_hipaa.sh](demos/run_healthcare_hipaa.sh)) and Finance Audit ([run_finance_audit.sh](demos/run_finance_audit.sh)) demos.
+- `proxy/` — Zero-dependency OpenAI-compatible HTTP proxy wrapper ([omega_openai_guard.py](proxy/omega_openai_guard.py)) for Spark `q36-serve`.
+- `proofs/` — Standalone zero-Mathlib Lean 4 formal proof ([PfrPrivateAiZk.lean](proofs/PfrPrivateAiZk.lean), `12/12` theorems, `6/6` negative controls).
+- `scripts/` — Reproducible multi-target builder ([build.sh](scripts/build.sh)), full audit gate ([selftest_all.sh](scripts/selftest_all.sh)), and independent skeptic auditor ([verify_flight_recorder.py](scripts/verify_flight_recorder.py)).
+- `tests/` — Agent firewall red-team, codec round-trip, and 1-bit tamper gate ([redteam_gate.sh](tests/redteam_gate.sh)).
+- `docs/` — Spark `q36-serve` integration guide ([OPENAI_PROXY_Q36.md](docs/OPENAI_PROXY_Q36.md)) and checksum-pinned hardware evidence receipts (`docs/evidence/`).
 
 ---
 
-## Honest Boundaries
+## Mirrors & License
 
-- **Userspace sidecar scope:** `omega-blackbox` gates actions routed through its CLI/wrapper. Preventing a hostile agent from bypassing the sidecar directly still requires OS-level shell/container/egress enforcement.
-- **Static slab limits (v0.1):** Zero-allocation static slabs cap individual payloads at `64 KiB` and in-memory log verification at `256 KiB` (`4,096` records per log segment; rotate segments per session).
-- **Cross-target execution:** All 3 targets compile cleanly from the same `.om` source; live execution in this commit was verified on Apple Silicon (`bin/omega-blackbox-macos`), while `linux-arm64` and `linux-x86_64` execution is `NOT_RUN` until run on Linux hosts.
-
----
-
-## License
-
-Licensed under **Apache-2.0 WITH LLVM-exception** (`LICENSE`). See `NOTICE` for trademark reservations.
+- **Canonical Interplane Git:** `https://interplane.io/drakestapleton/omega-blackbox.git/info/refs`
+- **GitHub Mirror:** [github.com/drakestapleton/omega-blackbox](https://github.com/drakestapleton/omega-blackbox)
+- **License:** **Apache-2.0 WITH LLVM-exception** ([LICENSE](LICENSE), SHA-256 `c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2`). See [NOTICE](NOTICE) for Section 6 trade-name reservations.

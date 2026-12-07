@@ -1,0 +1,2 @@
+06cc806b4fa10ccb5a900c463c58493323da3fa48439f4498abb7bd13918c390  docs/evidence/zk-demos-20261207/receipt.json
+7cb1b0eae07a74ba1ee91f065ed97e2bf505002863e31ad0b46c10e42d408255  docs/evidence/zk-demos-20261207/macbook_spark_parity.txt

@@ -202,27 +202,10 @@ ob_flush int 1
 ret int 0
 end
 
-fn bb_cmd_pack ac ulong to int
-if lt ac ulong 4
-ob_reset
-ob_str s_usage
-ob_flush int 2
-ret int 1
-end
-l1 = argread ulong 2 path_buf ulong 0 ulong 512
-l2 = argread ulong 3 path2_buf ulong 0 ulong 512
-if or le l1 long 0 le l2 long 0
-ob_reset
-ob_str s_pfail
-ob_flush int 2
-ret int 1
-end
-fd_in = int fopen path_buf ulong 0 ulong l1 int 0 int 0
+fn bb_pack_read_in l1 ulong to long
+fd_in = int fopen path_buf ulong 0 l1 int 0 int 0
 if lt fd_in int 0
-ob_reset
-ob_str s_pfail
-ob_flush int 2
-ret int 1
+ret long -1
 end
 tot = ulong 0
 while lt tot BB_IN_CAP bound 512
@@ -233,8 +216,10 @@ end
 tot = add tot ulong n
 end
 c1 = fclose fd_in
-bb_sha256_in tot
-clen = bb_compress tot
+ret long tot
+end
+
+fn bb_pack_write_out l2 ulong tot ulong clen ulong to bool
 hdr = new uchar 52 0
 put hdr 0 uchar 79
 put hdr 1 uchar 66
@@ -245,12 +230,9 @@ bb_put_u64_le hdr ulong 12 clen
 for i ulong 32
 put hdr add ulong 20 i get payload_sha i
 end
-fd_out = int fopen path2_buf ulong 0 ulong l2 int 577 int 420
+fd_out = int fopen path2_buf ulong 0 l2 int 577 int 420
 if lt fd_out int 0
-ob_reset
-ob_str s_pfail
-ob_flush int 2
-ret int 1
+ret false
 end
 w1 = write fd_out hdr ulong 0 ulong 52
 off = ulong 0
@@ -263,10 +245,39 @@ off = add off ulong w2
 end
 c2 = fclose fd_out
 if or ne w1 long 52 ne off clen
+ret false
+end
+ret true
+end
+
+fn bb_pfail_out to int
 ob_reset
 ob_str s_pfail
 ob_flush int 2
 ret int 1
+end
+
+fn bb_cmd_pack ac ulong to int
+if lt ac ulong 4
+ob_reset
+ob_str s_usage
+ob_flush int 2
+ret int 1
+end
+l1 = argread ulong 2 path_buf ulong 0 ulong 512
+l2 = argread ulong 3 path2_buf ulong 0 ulong 512
+if or le l1 long 0 le l2 long 0
+ret bb_pfail_out
+end
+tot_s = bb_pack_read_in ulong l1
+if lt tot_s long 0
+ret bb_pfail_out
+end
+tot = ulong tot_s
+bb_sha256_in tot
+clen = bb_compress tot
+if not bb_pack_write_out ulong l2 tot clen
+ret bb_pfail_out
 end
 ob_reset
 ob_str s_ppass
@@ -295,6 +306,23 @@ if or ne get log_buf 2 uchar 66 ne get log_buf 3 uchar 80
 ret false
 end
 ret true
+end
+
+fn bb_unpack_write_out l2 ulong raw_len ulong to bool
+fd_out = int fopen path2_buf ulong 0 l2 int 577 int 420
+if lt fd_out int 0
+ret false
+end
+i = ulong 0
+while lt i raw_len bound 128
+w = write fd_out dec_buf i sub raw_len i
+if le w long 0
+break
+end
+i = add i ulong w
+end
+c2 = fclose fd_out
+ret eq i raw_len
 end
 
 fn bb_cmd_unpack ac ulong to int
@@ -338,20 +366,7 @@ if ne get payload_sha j get log_buf add ulong 20 j
 ret bb_ufail_out
 end
 end
-fd_out = int fopen path2_buf ulong 0 ulong l2 int 577 int 420
-if lt fd_out int 0
-ret bb_ufail_out
-end
-i = ulong 0
-while lt i raw_len bound 128
-w = write fd_out dec_buf i sub raw_len i
-if le w long 0
-break
-end
-i = add i ulong w
-end
-c2 = fclose fd_out
-if ne i raw_len
+if not bb_unpack_write_out ulong l2 raw_len
 ret bb_ufail_out
 end
 ob_reset

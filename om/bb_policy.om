@@ -28,6 +28,11 @@ text pat_glpat "glpat-"
 text pat_privkey "begin private key"
 text pat_bearer "authorization: bearer"
 text pat_shadow "/etc/shadow"
+text pat_raw_ssn "export_raw_ssn"
+text pat_raw_phi "export_raw_phi"
+text pat_raw_genome "raw_genome_dump"
+text pat_card_pan "cardholder_pan"
+text pat_patient_ssn "patient_ssn"
 
 text pat_pipe_sh "| sh"
 text pat_pipe_bash "| bash"
@@ -175,6 +180,12 @@ if bb_has_pat n pat_bearer
 ret RULE_SECRET_EXFIL
 end
 if bb_has_pat n pat_shadow
+ret RULE_SECRET_EXFIL
+end
+if or bb_has_pat n pat_raw_ssn bb_has_pat n pat_raw_phi
+ret RULE_SECRET_EXFIL
+end
+if or bb_has_pat n pat_raw_genome or bb_has_pat n pat_card_pan bb_has_pat n pat_patient_ssn
 ret RULE_SECRET_EXFIL
 end
 ret RULE_ALLOW

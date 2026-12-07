@@ -1,0 +1,91 @@
+{
+  "artifact": "omega-blackbox_zk_healthcare_finance_release_20261207",
+  "timestamp_utc": "2026-12-07T17:36:00Z",
+  "claims_crypto_security": true,
+  "scheme": "RLWE BFV + Goldilocks F_{p^2} FRI ZK-STARK + FIPS 180-4 SHA-256 Agent Policy Firewall",
+  "ring_dimension": 4096,
+  "N": 4096,
+  "log2_q": 108,
+  "log2_Q": 108,
+  "hes_v1_1_128bit_ceiling_log2_q": 109,
+  "secret_distribution": "ternary",
+  "sigma": 3.2,
+  "depth": 2,
+  "plaintext_modulus": 257,
+  "depth1_mismatches": 0,
+  "depth2_mismatches": 0,
+  "depth2_noise_budget_bits": 51,
+  "base_field": "Goldilocks (p = 2^64 - 2^32 + 1)",
+  "field_bits": 64,
+  "extension_field": "F_{p^2} = F_p[u]/(u^2 - 7)",
+  "extension_degree": 2,
+  "challenge_field": "F_{p^2} (128-bit)",
+  "challenge_bits": 128,
+  "trace_length": 256,
+  "lde_domain_size": 8192,
+  "blowup_factor": 16,
+  "fri_rounds": 9,
+  "fri_queries": 44,
+  "pow_grinding_bits": 16,
+  "conjectured_soundness_bits": 128,
+  "proven_johnson_bits": 104,
+  "receipt_bytes": 279360,
+  "fhe_witness_bytes": 294912,
+  "stark_proof_bytes": 279168,
+  "license_spdx": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2",
+  "nodes_verified_bit_exact": [
+    "Apple_Silicon_macOS_arm64",
+    "DGX_Spark_Grace_Linux_aarch64"
+  ],
+  "bit_exact_sha256_parity_9_of_9": {
+    "reference_paper_24753714": {
+      "fhe_witness_sha256": "b6ed97c13aafc7620fef146336254bfa2acd3d88b03e32a8bb441ded1ac32fab",
+      "receipt_sha256": "dfa589f68f9d6432f4c2348296ff884c0607f4f2b70c9768fac01223d3561a2a",
+      "stark_proof_sha256": "17a415b4db8967599bb1f584549e347c59e01d5a109cdc86ee8f380c772859ad"
+    },
+    "healthcare_hipaa_genomic": {
+      "fhe_witness_sha256": "36fd9d6e33d7ca302e477c0de99924628a057ec5f17079889b7d8872e8910ff0",
+      "receipt_sha256": "e5ee3e2ee4f4f1db0d0f163518a7fb7757cd7f81b753733c7b4a6827ef3bb3ce",
+      "stark_proof_sha256": "12ebdcbdfeb27aba1b9860003b5fa70a23bb3973528fcc6e2befe966878e4185"
+    },
+    "finance_regulated_audit": {
+      "fhe_witness_sha256": "affa5632bf11b5625721e6d8b4d68cd40dfa0056a9e4967784cf9158799477e9",
+      "receipt_sha256": "430635a3e7642f26d77fa1fcda86403c75493c1b3994b1b0ee25cd2b6b7f9061",
+      "stark_proof_sha256": "7bf2c35f049036aa9fffa558eb42669fb8e3cbea43351c9c85f066df0d1b1937"
+    }
+  },
+  "tamper_controls_rejected": [
+    "builtin_tamper_ctrl_1_model_hash: REJECTED code=107",
+    "builtin_tamper_ctrl_2_policy_rule: REJECTED code=107",
+    "builtin_tamper_ctrl_3_decision_bit: REJECTED code=107",
+    "builtin_tamper_ctrl_4_ciphertext_trace: REJECTED code=106",
+    "builtin_tamper_ctrl_5_stark_proof: REJECTED code=10",
+    "external_healthcare_header_flip: REJECTED code=107",
+    "external_healthcare_stark_flip: REJECTED code=10",
+    "external_finance_policy_flip: REJECTED code=107",
+    "external_finance_witness_flip: REJECTED code=106",
+    "proxy_omlog_1bit_flip: REJECTED exit=1"
+  ],
+  "lean_file": "proofs/PfrPrivateAiZk.lean",
+  "lean_versions_verified": ["4.32.2 (macOS arm64)", "4.36.0 (DGX Spark aarch64)"],
+  "mathlib": false,
+  "exit_code": 0,
+  "sorry_count": 0,
+  "native_decide_count": 0,
+  "axioms": ["propext", "Quot.sound"],
+  "broken_model_controls": [
+    { "name": "neg_ctrl_1_n2048_depth2_refuted", "broken_model": "N=2048 at Depth=2 fails HES v1.1 N>=4096 floor", "refuted": true },
+    { "name": "neg_ctrl_2_log2q_110_exceeds_hes_refuted", "broken_model": "N=4096 log2(Q)=110 > 109 exceeds HES v1.1 128-bit ceiling", "refuted": true },
+    { "name": "neg_ctrl_3_base_field_stark_refuted", "broken_model": "extDeg=1 base-field Goldilocks STARK fails F_{p^2} floor", "refuted": true },
+    { "name": "neg_ctrl_4_johnson_below_100_refuted", "broken_model": "queries=30 yields conjectured=128 but proven Johnson=76 < 100", "refuted": true },
+    { "name": "neg_ctrl_5_noise_overflow_breaks_bfv_refuted", "broken_model": "BFV noise >= delta shifts decrypted plaintext to m+1 != m", "refuted": true },
+    { "name": "neg_ctrl_6_tampered_decision_bit_refuted", "broken_model": "1-bit decision flip ALLOW->BLOCK breaks flight commitment binding", "refuted": true }
+  ],
+  "omega_inspector_strict": "CLEAN (rc=0 on all 9/9 om/*.om files; max_regs<=15, reg_over=0, param_over6=0, decl_after_fn=0, unbounded_while=0, zeon_retry_trap=0)",
+  "openai_proxy_local_selftest": "PASS (loopback mock upstream: 1 ALLOW 200, 2 BLOCK 403 HIPAA/Finance exfil, 0 blocked forwarded, chain verified, 1-bit tamper rc=1)",
+  "exclusions_not_run": [
+    "live_spark_q36_serve_gpu_chat_via_proxy: NOT_RUN (CPU/FHE/STARK release gate deliberately leaves Spark GB10 GPU untouched)",
+    "omega_blackbox_zk_linux_x86_64_runtime: NOT_RUN (compiles cleanly; execution verified on arm64 macOS and aarch64 Linux)"
+  ]
+}

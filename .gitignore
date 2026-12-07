@@ -1,5 +1,8 @@
 bin/
+out/
 *.tmp
 *.omlog
 *.obbp
+*.omfr
+__pycache__/
 .DS_Store
