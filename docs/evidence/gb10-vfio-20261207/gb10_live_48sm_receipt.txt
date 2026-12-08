@@ -1,0 +1,41 @@
+=== OMEGA_BLACKBOX_GB10_LIVE_48SM_VFIO_RECEIPT ===
+timestamp_utc=2026-12-08T03:35:05Z
+host=DGX_Spark_GB10_SM121_48SM_vfio_pci
+driver_path=pure_om2_vfio_pci_arm_smmuv3_zero_nvidia_ko_zero_cuda_zero_c
+binary=bin/omega-blackbox-gb10-linux-arm64
+source=om/omega_blackbox_gb10.om
+verdict=FULL_WORKLOAD_GPU_PASS workload_kind=full_workload workload_detail=fhe_ntt_tensor_and_goldilocks_stark_lde_fri payload_bytes=2949120 XID_DELTA=0
+omega_inspector_strict: rc=0 inspector_status=CLEAN functions=205 edges=534 max_regs=15 reg_over=0 spill_regs=0 param_over6=0 unbounded_while=0 zeon_retry_trap=0
+nvdisasm_sm121_audit: 5/5 kernels verified zero illegal instructions (k0_fhe_ntt=1280B k1_fhe_tw=1152B k2_fhe_ten=1408B k3_gl_ntt=1536B k4_gl_fri=6912B)
+--- LIVE 48-SM GB10 VERBATIM OUTPUT ---
+omfhe_params: scheme=RLWE_BFV ring_dimension=4096 log2_q=108 hes_ceiling_log2_q=109 sigma=3.2 secret=ternary plaintext_modulus=257 depth=2 claims_crypto_security=true
+omzk_params: scheme=ZK_STARK_FRI field=Goldilocks_p=2^64-2^32+1 field_bits=64 extension_degree=2 challenge_bits=128 trace_n=256 lde_n=8192 blowup_factor=16 fri_rounds=9 fri_queries=44 pow_grinding_bits=16 conjectured_soundness_bits=128 proven_johnson_bits=104 claims_crypto_security=true
+sm121_sass_bytes: k0_fhe_ntt=1280 k1_fhe_tw=1152 k2_fhe_ten=1408 k3_gl_ntt=1536 k4_gl_fri=6912
+cpu_ref_domain=reference fhe_d2_mismatches=0 noise_budget_bits=51 cpu_us=335013 fhe_witness_sha256=b6ed97c13aafc7620fef146336254bfa2acd3d88b03e32a8bb441ded1ac32fab
+gpu_fhe_domain=reference fhe_d2_mismatches=0 noise_budget_bits=51 gpu_vs_cpu_ct_diffs=0 sha_match=1 gpu_us=257809 fhe_witness_sha256=b6ed97c13aafc7620fef146336254bfa2acd3d88b03e32a8bb441ded1ac32fab
+cpu_ref_domain=hipaa fhe_d2_mismatches=0 noise_budget_bits=51 cpu_us=333140 fhe_witness_sha256=36fd9d6e33d7ca302e477c0de99924628a057ec5f17079889b7d8872e8910ff0
+gpu_fhe_domain=hipaa fhe_d2_mismatches=0 noise_budget_bits=51 gpu_vs_cpu_ct_diffs=0 sha_match=1 gpu_us=256110 fhe_witness_sha256=36fd9d6e33d7ca302e477c0de99924628a057ec5f17079889b7d8872e8910ff0
+cpu_ref_domain=finance fhe_d2_mismatches=0 noise_budget_bits=51 cpu_us=331985 fhe_witness_sha256=affa5632bf11b5625721e6d8b4d68cd40dfa0056a9e4967784cf9158799477e9
+gpu_fhe_domain=finance fhe_d2_mismatches=0 noise_budget_bits=51 gpu_vs_cpu_ct_diffs=0 sha_match=1 gpu_us=263634 fhe_witness_sha256=affa5632bf11b5625721e6d8b4d68cd40dfa0056a9e4967784cf9158799477e9
+cpu_stark_ref: lde_elems=16384 fri_rounds=9 fri_cfinal_diffs=0
+gb10_stark_goldilocks: lde_elems=16384 lde_diffs=0 fri_rounds=9 fri_fp2_diffs=0 gl_gpu_us=8470 gl_cpu_us=60975
+gpu_neg_ctrl_1_wrong_sk: REJECTED mismatches=4074
+gpu_neg_ctrl_2_ct_tamper: REJECTED mismatches=1
+gpu_neg_ctrl_3_lde_tamper: REJECTED lde_diffs=8192
+vfio_transport: shm=/tmp/omega_vfio_kern.shm slice_uncached_gib=31.5 launches=413 fault_st=0x00000000
+gpu_verdict: FULL_WORKLOAD_GPU_PASS workload_kind=fhe_ntt_tensor_and_goldilocks_stark_lde_fri scale_meta=N4096_RNS9_Depth2_LDE8192_Fp2 payload_bytes=2949120
+OMEGA_BLACKBOX_GB10_LIVE_48SM_VFIO: FULL_WORKLOAD_GPU_PASS
+--- HARDWARE & KERNEL TELEMETRY ---
+RUN_RC=0
+POST_TEST_VEC_RC=0
+PID_PRE=218256
+PID_POST=218256
+NVIDIA_MODS=0
+DMESG_BASE=1565
+DMESG_AFTER=1565
+XID_DELTA=0
+--- LEAN 4.36.0 SPARK FORMAL VERIFICATION ---
+Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+file=proofs/PfrPrivateAiZk.lean
+theorems=12 broken_model_controls=6 (neg_ctrl_1..6 refuted) sorry_count=0 native_decide_count=0
+axioms=[propext, Quot.sound]

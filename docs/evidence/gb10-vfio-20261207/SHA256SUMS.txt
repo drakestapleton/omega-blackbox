@@ -1,0 +1,2 @@
+850b5e468e0a3d39ccda4cde6eafc201d1c1d7d3889b610bab73a5ae40979ef7  docs/evidence/gb10-vfio-20261207/receipt.json
+30da8930ba5bb1b6dbd94d63e63a944b9634ce6047ffba71d04e43194f4faf96  docs/evidence/gb10-vfio-20261207/gb10_live_48sm_receipt.txt

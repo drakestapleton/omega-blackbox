@@ -23,6 +23,11 @@ chmod +x bin/omega-blackbox-zk-linux-arm64.tmp
 mv -f bin/omega-blackbox-zk-linux-arm64.tmp bin/omega-blackbox-zk-linux-arm64
 BUILT="$BUILT bin/omega-blackbox-zk-linux-arm64"
 
+cat om/omega_blackbox_gb10.om | "$OMC" > bin/omega-blackbox-gb10-linux-arm64.tmp
+chmod +x bin/omega-blackbox-gb10-linux-arm64.tmp
+mv -f bin/omega-blackbox-gb10-linux-arm64.tmp bin/omega-blackbox-gb10-linux-arm64
+BUILT="$BUILT bin/omega-blackbox-gb10-linux-arm64"
+
 # 2. Static Linux x86_64 ELF (Cloud VMs / WSL 2)
 { printf 'target x86linux\nom2\n'; cat $UNITS; } | "$OMC" > bin/omega-blackbox-linux-x86_64.tmp
 chmod +x bin/omega-blackbox-linux-x86_64.tmp

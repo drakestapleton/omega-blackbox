@@ -47,6 +47,7 @@ fi
 echo "=== [4/8] Verify immutable evidence SHA256SUMS ==="
 shasum -a 256 -c docs/evidence/hw-bench-20261129/SHA256SUMS.txt
 shasum -a 256 -c docs/evidence/zk-demos-20261207/SHA256SUMS.txt
+shasum -a 256 -c docs/evidence/gb10-vfio-20261207/SHA256SUMS.txt
 
 echo "=== [5/8] Agent firewall + SHA-256 chain + codec red-team gate ==="
 ./tests/redteam_gate.sh "$BB_BIN"

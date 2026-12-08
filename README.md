@@ -85,7 +85,8 @@ Every cryptographic parameter clears the **2026-11-28 audit floors** (Albrecht e
 | **Goldilocks `F_{p^2}` FRI ZK-STARK** | `field_bits=64`, `extension_degree=2` (`F_{p^2}`, `128 b` challenges), `blowup_factor=16`, `fri_rounds=9`, `fri_queries=44`, `pow_grinding_bits=16`, **`conjectured_soundness_bits=128`**, **`proven_johnson_bits=104`** (`>= 100`), `279,360 B` `OMFR01` receipt, `~115 ms` MacBook / `~97–182 ms` Spark verify | [docs/evidence/zk-demos-20261207/macbook_spark_parity.txt](docs/evidence/zk-demos-20261207/macbook_spark_parity.txt) |
 | **End-to-End 1-Bit Tamper Rejection** | **`5/5` built-in** (`model_hash`, `policy_rule`, `decision_bit`, `ciphertext_witness`, `stark_proof`) + **external OS-level file bit-flips** rejected (`rc != 0`) across Reference, Healthcare, and Finance | [demos/run_healthcare_hipaa.sh](demos/run_healthcare_hipaa.sh), [demos/run_finance_audit.sh](demos/run_finance_audit.sh) |
 | **Cross-Platform Bit-Exact Parity** | **`9/9` bit-identical SHA-256 hashes** across Apple Silicon macOS (`arm64`) and DGX Spark Grace Linux (`aarch64`) for Reference, Healthcare HIPAA, and Finance Audit receipts, witnesses, and proofs | [docs/evidence/zk-demos-20261207/SHA256SUMS.txt](docs/evidence/zk-demos-20261207/SHA256SUMS.txt) |
-| **Static Pure-`OM-2` Purity Gate** | `omega-inspector scan --strict --json`: **`rc=0 CLEAN` on `9/9` `.om` files** (`max_regs <= 15`, `reg_over=0`, `param_over6=0`, `unbounded_while=0`, `zeon_retry_trap=0`) | [scripts/selftest_all.sh](scripts/selftest_all.sh) |
+| **Static Pure-`OM-2` Purity Gate** | `omega-inspector scan --strict --json`: **`rc=0 CLEAN` on `10/10` `.om` files** (`max_regs <= 15`, `reg_over=0`, `spill_regs=0`, `param_over6=0`, `unbounded_while=0`, `zeon_retry_trap=0`) | [scripts/selftest_all.sh](scripts/selftest_all.sh) |
+| **Live 48-SM GB10 GPU Accelerator (Zero CUDA / Zero `nvidia.ko`)** | **`FULL_WORKLOAD_GPU_PASS`** (`workload_kind=full_workload`, `scale_meta=N4096_RNS9_Depth2_LDE8192_Fp2`, `payload_bytes=2949120`, `XID_DELTA=0`, `fault_st=0x00000000`, `413` VFIO v6 launches): `0` ciphertext diffs & `3/3` bit-exact SHA-256 parity across Reference/HIPAA/Finance (`256–264 ms` GPU vs `332–335 ms` Grace CPU), `16,384` Goldilocks STARK LDE elements (`lde_diffs=0`) + `9`-round `F_{p^2}` FRI folding (`fri_fp2_diffs=0`) in **`8.47 ms`** GPU vs `60.98 ms` Grace CPU (**`7.20×` speedup**), `3/3` live GPU negative controls rejected, `5/5` SM121 SASS kernels `nvdisasm -b SM121` verified | [om/omega_blackbox_gb10.om](om/omega_blackbox_gb10.om), [gb10_live_48sm_receipt.txt](docs/evidence/gb10-vfio-20261207/gb10_live_48sm_receipt.txt) |
 | **Formal Lean 4 Proof** | `proofs/PfrPrivateAiZk.lean`: **`12/12` theorems**, **`6/6` broken-model negative controls refuted**, **`0 sorry`**, **`0 native_decide`**, depends on axioms: [propext, Quot.sound] (Lean 4.32.2 macOS + Lean 4.36.0 Spark) | [proofs/PfrPrivateAiZk.lean](proofs/PfrPrivateAiZk.lean) |
 | **OpenAI Proxy Loopback Gate** | `ALLOW` benign prompt (`200`), `BLOCK` HIPAA PHI & Finance SSN/PAN exfil (`403`, `0` blocked requests reached upstream), SHA-256 chain verified, 1-bit log tamper rejected (`exit 1`) | [proxy/omega_openai_guard.py](proxy/omega_openai_guard.py) |
 | **Peer-Audited Zenodo Papers** | **Paper #143 (`omega-blackbox-zk`):** [10.5281/zenodo.24753714](https://zenodo.org/records/24753714) · **Paper #319 (HES-128 Medical/Genomic Ring-LWE Proofs):** [10.5281/zenodo.24813473](https://zenodo.org/records/24813473) | Zenodo live DOIs (HTTP `200`) |
@@ -95,6 +96,7 @@ Every cryptographic parameter clears the **2026-11-28 audit floors** (Albrecht e
 ```sh
 shasum -a 256 -c docs/evidence/hw-bench-20261129/SHA256SUMS.txt
 shasum -a 256 -c docs/evidence/zk-demos-20261207/SHA256SUMS.txt
+shasum -a 256 -c docs/evidence/gb10-vfio-20261207/SHA256SUMS.txt
 ```
 
 ---
@@ -113,7 +115,7 @@ We separate verified offline proofs from unexecuted hardware paths or architectu
 
 ## Repository Layout
 
-- `om/` — 100% Pure Seeded `OM-2` sources (`omega_blackbox_zk.om`, `sha2.om`, `bb_*.om`), every file `omega-inspector scan --strict CLEAN`.
+- `om/` — 100% Pure Seeded `OM-2` sources (`omega_blackbox_zk.om`, `omega_blackbox_gb10.om`, `sha2.om`, `bb_*.om`), every file `omega-inspector scan --strict CLEAN`.
 - `demos/` — 1-command runnable Healthcare HIPAA ([run_healthcare_hipaa.sh](demos/run_healthcare_hipaa.sh)) and Finance Audit ([run_finance_audit.sh](demos/run_finance_audit.sh)) demos.
 - `proxy/` — Zero-dependency OpenAI-compatible HTTP proxy wrapper ([omega_openai_guard.py](proxy/omega_openai_guard.py)) for Spark `q36-serve`.
 - `proofs/` — Standalone zero-Mathlib Lean 4 formal proof ([PfrPrivateAiZk.lean](proofs/PfrPrivateAiZk.lean), `12/12` theorems, `6/6` negative controls).

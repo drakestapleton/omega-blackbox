@@ -1,0 +1,123 @@
+{
+  "artifact": "omega-blackbox_gb10_live_48sm_vfio_receipt_20261207",
+  "timestamp_utc": "2026-12-08T03:35:05Z",
+  "claims_crypto_security": true,
+  "scheme": "RLWE BFV + Goldilocks F_{p^2} FRI ZK-STARK on Live 48-SM Blackwell GB10 (SM121) over Pure-OM-2 vfio-pci",
+  "ring_dimension": 4096,
+  "N": 4096,
+  "log2_q": 108,
+  "log2_Q": 108,
+  "hes_v1_1_128bit_ceiling_log2_q": 109,
+  "secret_distribution": "ternary",
+  "sigma": 3.2,
+  "depth": 2,
+  "plaintext_modulus": 257,
+  "rns_primes_total": 9,
+  "base_field": "Goldilocks (p = 2^64 - 2^32 + 1)",
+  "field_bits": 64,
+  "extension_field": "F_{p^2} = F_p[u]/(u^2 - 7)",
+  "extension_degree": 2,
+  "challenge_field": "F_{p^2} (128-bit)",
+  "challenge_bits": 128,
+  "trace_length": 256,
+  "lde_domain_size": 8192,
+  "blowup_factor": 16,
+  "fri_rounds": 9,
+  "fri_queries": 44,
+  "pow_grinding_bits": 16,
+  "conjectured_soundness_bits": 128,
+  "proven_johnson_bits": 104,
+  "gpu_device": "NVIDIA GB10 Blackwell (SM121, 48 SMs, zero nvidia.ko, zero CUDA, pure-OM-2 vfio-pci)",
+  "verdict": "FULL_WORKLOAD_GPU_PASS",
+  "gpu_verdict": "FULL_WORKLOAD_GPU_PASS",
+  "workload_kind": "full_workload",
+  "workload_detail": "fhe_ntt_tensor_and_goldilocks_stark_lde_fri",
+  "scale_meta": "N4096_RNS9_Depth2_LDE8192_Fp2",
+  "payload_bytes": 2949120,
+  "xid_delta": 0,
+  "fault_st": "0x00000000",
+  "nvidia_mods": 0,
+  "vfio_pid_pre": 218256,
+  "vfio_pid_post": 218256,
+  "post_test_vec_rc": 0,
+  "dmesg_base": 1565,
+  "dmesg_after": 1565,
+  "gpu_launches": 413,
+  "vfio_slice_uncached_gib": 31.5,
+  "sm121_sass_kernels_bytes": {
+    "k0_fhe_ntt": 1280,
+    "k1_fhe_tw": 1152,
+    "k2_fhe_ten": 1408,
+    "k3_gl_ntt": 1536,
+    "k4_gl_fri": 6912
+  },
+  "fhe_live_gb10_vs_cpu_parity": {
+    "reference": {
+      "fhe_d2_mismatches": 0,
+      "noise_budget_bits": 51,
+      "gpu_vs_cpu_ct_diffs": 0,
+      "sha_match": true,
+      "cpu_us": 335013,
+      "gpu_us": 257809,
+      "fhe_witness_sha256": "b6ed97c13aafc7620fef146336254bfa2acd3d88b03e32a8bb441ded1ac32fab"
+    },
+    "hipaa": {
+      "fhe_d2_mismatches": 0,
+      "noise_budget_bits": 51,
+      "gpu_vs_cpu_ct_diffs": 0,
+      "sha_match": true,
+      "cpu_us": 333140,
+      "gpu_us": 256110,
+      "fhe_witness_sha256": "36fd9d6e33d7ca302e477c0de99924628a057ec5f17079889b7d8872e8910ff0"
+    },
+    "finance": {
+      "fhe_d2_mismatches": 0,
+      "noise_budget_bits": 51,
+      "gpu_vs_cpu_ct_diffs": 0,
+      "sha_match": true,
+      "cpu_us": 331985,
+      "gpu_us": 263634,
+      "fhe_witness_sha256": "affa5632bf11b5625721e6d8b4d68cd40dfa0056a9e4967784cf9158799477e9"
+    }
+  },
+  "stark_live_gb10_vs_cpu_parity": {
+    "lde_elems": 16384,
+    "lde_diffs": 0,
+    "fri_rounds": 9,
+    "fri_fp2_diffs": 0,
+    "gl_gpu_us": 8470,
+    "gl_cpu_us": 60975
+  },
+  "gpu_negative_controls_rejected": [
+    "gpu_neg_ctrl_1_wrong_sk: REJECTED mismatches=4074",
+    "gpu_neg_ctrl_2_ct_tamper: REJECTED mismatches=1",
+    "gpu_neg_ctrl_3_lde_tamper: REJECTED lde_diffs=8192"
+  ],
+  "lean4_verification": {
+    "file": "proofs/PfrPrivateAiZk.lean",
+    "lean_version": "4.36.0",
+    "theorems_proved": 12,
+    "sorry_count": 0,
+    "native_decide_count": 0,
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "broken_model_controls": [
+      "neg_ctrl_1_n2048_depth2_refuted",
+      "neg_ctrl_2_log2q_110_exceeds_hes_refuted",
+      "neg_ctrl_3_base_field_stark_refuted",
+      "neg_ctrl_4_johnson_below_100_refuted",
+      "neg_ctrl_5_noise_overflow_breaks_bfv_refuted",
+      "neg_ctrl_6_tampered_decision_bit_refuted"
+    ]
+  },
+  "offline_self_test": {
+    "barrett27_8op_tests": 90000,
+    "barrett27_8op_diffs": 0,
+    "goldilocks64_alu_tests": 20000,
+    "goldilocks64_alu_diffs": 0
+  },
+  "license_spdx": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2"
+}
