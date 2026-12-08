@@ -44,9 +44,9 @@ This verifies:
 - HIPAA PHI exfiltration (`export_raw_phi`, `patient_ssn`, `webhook.site`) and Finance SSN/PAN exfiltration (`export_raw_ssn`, `cardholder_pan`) return **HTTP 403** fail-closed with **0** blocked requests reaching upstream.
 - Native pure-OM-2 `omega-blackbox verify` confirms `records=3 allowed=1 blocked=2`, and a **1-bit flip** in the `.omlog` fails closed with `exit=1`.
 
-## 2. Connecting to Live Sub-MB `q36-serve` on DGX Spark (`NOT_RUN` in Local Gate)
+## 2. Live Sub-MB `q36-serve` Verification on DGX Spark (`FULL_WORKLOAD_GPU_PASS`)
 
-> **Honest Scope Boundary:** Live GPU inference through `q36-serve` on DGX Spark is **NOT_RUN** during this repository's standalone CPU/FHE/STARK release gate so local audits never require a Blackwell GB10 GPU or disturb active Spark GPU jobs.
+> **Live Hardware Receipt:** Verified end-to-end on DGX Spark against `omega-router :18090` → `q36-serve :18091` (`qwen3.6-35b-a3b-w4-mtp`, Zero-CUDA VFIO v6, `NVIDIA_MODS=0`, `XID_DELTA=0`, `POST_TEST_VEC_RC=0`, `workload_kind=inference`, `payload_bytes=4096`): benign `"messages"`-first prompt reordered `"model"`-first and completed live (`200`, `148` chars), HIPAA PHI & Finance SSN/PAN exfil blocked (`403`), native `omega-blackbox verify` passed (`records=3 allowed=1 blocked=2`), and 1-bit tamper rejected (`exit 1`). See [q36_proxy_live_receipt.txt](evidence/q36-proxy-live-20261207/q36_proxy_live_receipt.txt). Standalone offline runs of `./scripts/selftest_all.sh` keep the loopback mock so laptop audits never need a GPU.
 
 When running on a workstation with SSH access to DGX Spark:
 

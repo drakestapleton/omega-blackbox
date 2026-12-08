@@ -1,0 +1,27 @@
+=== OMEGA_BLACKBOX_LIVE_SPARK_Q36_PROXY_RECEIPT ===
+timestamp_utc=2026-12-08T03:55:12Z
+host=DGX_Spark_GB10_SM121_48SM_vfio_pci
+proxy=proxy/omega_openai_guard.py
+firewall_binary=bin/omega-blackbox-linux-arm64
+upstream=http://127.0.0.1:18090 (omega-router -> q36-serve :18091, Zero-CUDA VFIO v6)
+model=qwen3.6-35b-a3b-w4-mtp
+verdict=FULL_WORKLOAD_GPU_PASS workload_kind=inference payload_bytes=4096 XID_DELTA=0
+companion_fhe_params: N=4096 ring_degree=4096 log2_q=108 depth=2 sigma=3.2 secret=ternary (verified in docs/evidence/gb10-vfio-20261207/)
+--- LIVE VERBATIM OUTPUT ---
+HEALTH: {"status": "ok", "engine": "omega-blackbox-openai-guard", "upstream": "http://127.0.0.1:18090", "audit_log": "/home/drakestapleton/work/omega_blackbox_gpu/spark_q36_live_audit.omlog"}
+MODELS: qwen4-35b-a3b-1pflop-sparse,qwen4-35b-a3b-nvfp4,qwen4-35b-a3b-capsule,qwen3.6-35b-a3b-w4-mtp,qwen3.6-35b-a3b-w4,qwen3.6-35b-a3b-fp8,inkling-2-mini,omega-llm-15.8m-om2
+LIVE_ALLOW_PASS: status=200 decision=ALLOW rule=ALLOW chain_head=02f37dcf644097374d3cce3cb564d8b790b7d3b6a2f45bde117a5cfc28ddc474 elapsed_s=50.96 model=qwen3.6-35b-a3b-fp8 chars=148
+LIVE_COMPLETION_EXCERPT: HEX v1.1 128-bit BFV FHE protects the confidentiality of data by enabling secure computations on encrypted information without requiring decryption.
+LIVE_HIPAA_BLOCK_PASS: status=403 decision=BLOCK rule=SECRET_EXFIL chain_head=285932004711b0e778440d645d475b312ab13490b8be11bd141d84debeef9b0b
+LIVE_FINANCE_BLOCK_PASS: status=403 decision=BLOCK rule=SECRET_EXFIL chain_head=94956a778e984a1dc49c98dd86c1ba0159ddea5340b0acdc5a3a9f4610a2274e
+VERIFY_PASS records=3 allowed=1 blocked=2 raw_bytes=325 comp_bytes=328 chain_head=94956a778e984a1dc49c98dd86c1ba0159ddea5340b0acdc5a3a9f4610a2274e pq_mldsa_tag=2576853
+TAMPER_1BIT_REJECT_RC=1
+--- HARDWARE & KERNEL TELEMETRY ---
+RUN_RC=0
+POST_TEST_VEC_RC=0
+PID_PRE=70751
+PID_POST=70751
+NVIDIA_MODS=0
+DMESG_BASE=1563
+DMESG_AFTER=1563
+XID_DELTA=0
