@@ -1,25 +1,28 @@
 <p align="center"><img src="assets/profile.jpg" width="240" alt="omega-blackbox emblem" /></p>
 
-# `omega-blackbox`
+# `omega-blackbox` — Sealed Proof-Carrying Silicon Appliance & Flight Recorder
 
-**Encrypted, Cryptographically Auditable AI for Healthcare (HIPAA / Genomics) and Finance (Credit / Compliance) — built 100% in Pure Seeded Omega (`OM-2`), with zero C, zero GCC, zero `libc`, zero OpenSSL, zero CUDA, and zero trackers.**
+**Loop 4 — Sealed Single-Purpose Silicon Appliances:** `omega-blackbox` is a sealed, single-purpose cryptographic boundary and userspace-VFIO silicon appliance built **100% in Pure Seeded Omega (`OM-2`)**, with **zero C, zero GCC, zero `libc`, zero OpenSSL, zero CUDA, zero `.ko` modules, and zero trackers**.
 
-> **Zero-Ask Open-Source Pledge:** Licensed under `Apache-2.0 WITH LLVM-exception`. Nothing is for sale. No accounts, no login, no telemetry, no analytics, no cookies, no signing fees. Every claim below can be verified offline on your own laptop in seconds.
+> **Zero-Ask Open-Source Pledge:** Licensed under `Apache-2.0 WITH LLVM-exception`. Nothing is for sale. No accounts, no login, no telemetry, no analytics, no cookies, no signing fees. Every claim below can be verified offline in seconds.
 
 ---
 
-## What This Unlocks for Hospitals, Banks, and Engineering Teams
+## Sealed Machine-Native Boundary for Autonomous Silicon
 
-Hospitals running clinical/genomic AI and banks running regulated credit or autonomous-agent models face the same three blockers:
-1. **Privacy:** How do you score sensitive patient records or borrower financials without exposing raw PHI, genomes, SSNs, or account numbers to the server or model?
-2. **Safety:** How do you stop an autonomous AI agent from leaking secrets, raw PHI/PAN dumps, or running destructive database/shell commands before they ever execute?
-3. **Auditability:** How do you hand a HIPAA, FDA, SOX, or Basel regulator a compact, tamper-proof mathematical receipt proving **which exact authorized model and safety firewall actually ran** — without handing over the private patient or customer data?
+In a deterministic self-play habitat where autonomous AI agents execute directly on bare silicon (and touch regulated clinical, genomic, or financial payloads), general-purpose OS shells, dynamic libraries, and unverified syscall surfaces are an uncontainable attack surface. `omega-blackbox` collapses the trust boundary into a static, zero-allocation pure-`OM-2` appliance (`113,724`-byte static Linux ARM64 ELF) that binds blind encrypted compute, wire-speed policy enforcement, and post-quantum STARK receipts directly to the hardware execution path:
 
-Think of `omega-blackbox` like **an aircraft black box wired to a circuit breaker, paired with blindfolded lockbox math**:
-- **Blindfolded Lockbox Math (HES v1.1 128-bit RLWE BFV FHE):** Encrypts `4,096` patient genomic markers or credit portfolio features (`N=4096`, `log2(Q)=108 <= 109`, `Depth=2`, `t=257`), runs a real Depth-2 risk-scoring layer directly on encrypted ciphertexts with **`0` decryption mismatches** and a `51`-bit remaining noise budget, and never sees plaintext inputs.
+Think of `omega-blackbox` like **an aircraft flight recorder wired to a hardware circuit breaker, paired with blindfolded lockbox math**:
+- **Blindfolded Lockbox Math (HES v1.1 128-bit RLWE BFV FHE):** Encrypts `4,096` genomic markers or credit portfolio features (`N=4096`, `log2(Q)=108 <= 109`, `Depth=2`, `t=257`), runs a real Depth-2 risk-scoring layer directly on encrypted ciphertexts with **`0` decryption mismatches** and a `51`-bit remaining noise budget, and never sees plaintext inputs.
 - **Wire-Speed Circuit Breaker (FIPS 180-4 SHA-256 Policy Firewall):** Blocks raw PHI/genome exports, raw SSN/cardholder PAN dumps, `.env`/SSH keys, `DROP TABLE`, `rm -rf /`, RCE pipes, and webhook exfiltration in `~2 µs` (`O(N)`, zero regex backtracking), chaining every `ALLOW`/`BLOCK` decision from genesis (`0x00*32`).
-- **Sealed Post-Quantum Flight-Recorder Receipt (Goldilocks `F_{p^2}` FRI ZK-STARK):** Produces a downloadable **`279,360`-byte `OMFR01` receipt** (`conjectured_soundness_bits=128`, `proven_johnson_bits=104`) binding `(decision, rule_id, model_hash, policy_hash, chain_head, fhe_witness_sha256)` — verifiable standalone in **`~115 ms`** on Apple Silicon (`~97–182 ms` on DGX Spark Grace) with zero prover state. Flip **1 bit** anywhere in the model hash, policy rule, decision bit, encrypted witness, or STARK proof and verification rejects it immediately.
-- **Zero Supply-Chain Patching Drills:** The core cryptographic engine compiles to a single **`113,724`-byte (`111.1 KiB`) static Linux ARM64 ELF** (`166,080 B` Apple Silicon Mach-O) directly from pure seeded `.om` source — zero C, zero `libc`, zero OpenSSL, zero `npm`, zero `pip`, zero heap allocations.
+- **Sealed Post-Quantum Flight-Recorder Receipt (Goldilocks `F_{p^2}` FRI ZK-STARK):** Produces a standalone **`279,360`-byte `OMFR01` receipt** (`conjectured_soundness_bits=128`, `proven_johnson_bits=104`) binding `(decision, rule_id, model_hash, policy_hash, chain_head, fhe_witness_sha256)` — verifiable offline in **`~115 ms`** on Apple Silicon (`~97–182 ms` on DGX Spark Grace) with zero prover state. Flip **1 bit** anywhere in the model hash, policy rule, decision bit, encrypted witness, or STARK proof and verification fails closed.
+- **Sealed Zero-OS / Zero-C Execution Surface:** Compiles to a single **`113,724`-byte (`111.1 KiB`) static Linux ARM64 ELF** (`166,080 B` Apple Silicon Mach-O) directly from pure seeded `.om` source — zero C, zero `libc`, zero OpenSSL, zero `.ko` modules, zero `npm`, zero `pip`, zero heap allocations—and accelerates FHE + STARK LDE/FRI directly on 48-SM Blackwell GB10 over userspace VFIO (`XID_DELTA=0`, `NVIDIA_MODS=0`).
+
+### Non-Negotiable Epistemic Floor
+
+- **Lean 4:** `0 sorry`, `0 native_decide`, `-DwarningAsError=true`, standard core axioms only (`[propext, Quot.sound]`), plus `6/6` refuted broken-model negative controls.
+- **Mutation & Tamper Kills:** `5/5` built-in 1-bit tamper controls + external file bit-flips + `3/3` live GPU negative controls must fail closed.
+- **Deterministic Hardware Parity:** `9/9` bit-exact SHA-256 parity across Apple Silicon and DGX Spark, `XID_DELTA=0` on live GB10 silicon, and explicit `NOT_RUN` / `OPEN` scope boundaries below.
 
 ---
 
