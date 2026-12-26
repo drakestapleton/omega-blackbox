@@ -4,7 +4,7 @@
 
 **Loop 4 — Sealed Single-Purpose Silicon Appliances:** `omega-blackbox` is a sealed, single-purpose cryptographic boundary and userspace-VFIO silicon appliance built **100% in Pure Seeded Omega (`OM-2`)**, with **zero C, zero GCC, zero `libc`, zero OpenSSL, zero CUDA, zero `.ko` modules, and zero trackers**.
 
-> **Zero-Ask Open-Source Pledge:** Licensed under `Apache-2.0 WITH LLVM-exception`. Nothing is for sale. No accounts, no login, no telemetry, no analytics, no cookies, no signing fees. Every claim below can be verified offline in seconds.
+> **Zero-Ask Open-Source Pledge:** Licensed under the [MIT License](LICENSE). Nothing is for sale. No accounts, no login, no telemetry, no analytics, no cookies, no signing fees. Every claim below can be verified offline in seconds.
 
 ---
 
@@ -133,4 +133,4 @@ We separate verified offline proofs from unexecuted hardware paths or architectu
 
 - **Canonical Interplane Git:** `https://interplane.io/drakestapleton/omega-blackbox.git/info/refs`
 - **GitHub Mirror:** [github.com/drakestapleton/omega-blackbox](https://github.com/drakestapleton/omega-blackbox)
-- **License:** **Apache-2.0 WITH LLVM-exception** ([LICENSE](LICENSE), SHA-256 `c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2`). See [NOTICE](NOTICE) for Section 6 trade-name reservations.
+- **License:** **[MIT License](LICENSE)** for first-party software and bundled docs. See [NOTICE](NOTICE) for scope and trade-name reservations; other items retain their original terms.

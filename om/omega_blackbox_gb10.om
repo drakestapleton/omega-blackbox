@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note om/omega_blackbox_gb10.om
 note 100% Pure Seeded OM-2 Live 48-SM Blackwell GB10 (SM121) Accelerator for omega-blackbox:
 note   1. HES v1.1 128-bit RLWE BFV FHE (N=4096, log2(Q)=108 <= 109, Depth=2, t=257, 9 RNS primes)

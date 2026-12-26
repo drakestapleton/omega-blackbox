@@ -4,9 +4,9 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-echo "=== [1/8] Canonical Apache-2.0 WITH LLVM-exception LICENSE pin ==="
+echo "=== [1/8] Canonical MIT LICENSE pin ==="
 LIC_SHA="$(shasum -a 256 LICENSE | awk '{print $1}')"
-EXP_LIC="c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2"
+EXP_LIC="610fb442aefb71c9272d5b4b2cf484107e033c31d0c9fb7607cb2ec59e97f6cb"
 [ "$LIC_SHA" = "$EXP_LIC" ] || { echo "FAIL: LICENSE sha256=$LIC_SHA != $EXP_LIC" >&2; exit 1; }
 echo "LICENSE_OK sha256=$LIC_SHA"
 

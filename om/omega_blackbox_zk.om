@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note experiments/impact_private_ai_zk/src/omega_blackbox_zk.om
 note Verifiable Private AI & Agent Cryptographic Flight Recorder (omega-blackbox + OMFHE + OMZK)
 note 100% Pure Seeded OM-2 (zero C/h/cu/cpp, zero libc, zero OpenSSL, zero Python, zero CUDA).
