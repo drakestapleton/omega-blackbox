@@ -131,6 +131,6 @@ We separate verified offline proofs from unexecuted hardware paths or architectu
 
 ## Mirrors & License
 
-- **Canonical Interplane Git:** `https://interplane.io/drakestapleton/omega-blackbox.git/info/refs`
+- **Source:** `https://github.com/drakestapleton/omega-blackbox.git`
 - **GitHub Mirror:** [github.com/drakestapleton/omega-blackbox](https://github.com/drakestapleton/omega-blackbox)
 - **License:** **[MIT License](LICENSE)** for first-party software and bundled docs. See [NOTICE](NOTICE) for scope and trade-name reservations; other items retain their original terms.
